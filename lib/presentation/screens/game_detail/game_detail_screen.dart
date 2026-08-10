@@ -1015,6 +1015,35 @@ class _GfxProfileActionCard extends StatelessWidget {
     this.disableAnimations = false,
   });
 
+  /// Same geometric heuristic as _ApexScanCard._minSafeColumnWidth: a column
+  /// narrower than its widest single word forces Flutter to hard-break that
+  /// word character by character, so the full natural width of the widest
+  /// word (not an arbitrary fraction of it) is the only safe threshold.
+  double _minSafeColumnWidth(
+      BuildContext context, String text, TextStyle style) {
+    var minSafe = 0.0;
+    for (final word in text.split(' ')) {
+      if (word.isEmpty) continue;
+      final painter = TextPainter(
+        text: TextSpan(text: word, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      if (painter.width > minSafe) minSafe = painter.width;
+    }
+    return minSafe;
+  }
+
+  double _badgeWidth(BuildContext context, String label, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    // horizontal padding(10*2) + border(~2)
+    return painter.width + 20 + 2;
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(languageNotifier.value);
@@ -1023,6 +1052,94 @@ class _GfxProfileActionCard extends StatelessWidget {
     final resolvedLabel = (hasProfile && resolvedProfile != null)
         ? s.gfxProfileLabel(resolvedProfile)
         : s.detailGfxNoProfileDefined;
+
+    const labelStyle = TextStyle(
+      color: AppColors.textGray,
+      fontSize: 11,
+      letterSpacing: 0.5,
+    );
+    final valueStyle = TextStyle(
+      color: hasProfile && resolvedProfile != null
+          ? AppColors.white
+          : AppColors.textGray.withValues(alpha: 0.55),
+      fontWeight: hasProfile && resolvedProfile != null
+          ? FontWeight.bold
+          : FontWeight.normal,
+      fontSize: 14,
+      fontStyle: hasProfile && resolvedProfile != null
+          ? FontStyle.normal
+          : FontStyle.italic,
+    );
+    final hintStyle = TextStyle(
+      color: AppColors.textGray.withValues(alpha: 0.55),
+      fontSize: 10,
+      letterSpacing: 0.2,
+    );
+    const badgeStyle = TextStyle(
+      color: AppColors.white,
+      fontWeight: FontWeight.bold,
+      fontSize: 10,
+      letterSpacing: 1.2,
+    );
+
+    const iconSize = 40.0;
+    const iconGap = 14.0;
+    const badgeGap = 12.0;
+    // ACCESSIBILITY-LARGE-TEXT-U3-FIX revisao — o Ink externo tem
+    // BoxDecoration.border (width 1) mas nao recebe `padding:` explicito,
+    // entao (ao contrario de Container) nao insere automaticamente esse
+    // espaco para o filho: o traco da borda soma 1dp de cada lado sobre a
+    // largura de conteudo que o LayoutBuilder relata via constraints.maxWidth.
+    const inkBorderWidth = 1.0;
+    // Confirmado fisicamente no S24 Ultra: a comparacao antiga
+    // (availableForColumn >= minColumnWidth) nao tinha folga para absorver
+    // o arredondamento entre esta medicao isolada (TextPainter sem limite
+    // de largura) e o layout real (Row -> Expanded -> Padding ->
+    // LayoutBuilder -> pixel fisico do aparelho), o que quebrou "Qualidade"
+    // em "Qualidad/e" mesmo com a Row "cabendo" pelo calculo antigo.
+    const rowSafetyMargin = 8.0;
+
+    final icon = Container(
+      width: iconSize,
+      height: iconSize,
+      decoration: BoxDecoration(
+        color: AppColors.energyOrange.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: AppColors.energyOrange.withValues(alpha: 0.28),
+          width: 1,
+        ),
+      ),
+      child: const Icon(
+        Icons.tune_rounded,
+        color: AppColors.energyOrange,
+        size: 20,
+      ),
+    );
+
+    final textColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(s.detailGfxProfileLabel, style: labelStyle),
+        const SizedBox(height: 3),
+        Text(resolvedLabel, style: valueStyle),
+        const SizedBox(height: 4),
+        Text(s.detailGfxHint, style: hintStyle),
+      ],
+    );
+
+    final badge = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.energyOrange.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: AppColors.energyOrange.withValues(alpha: 0.35),
+          width: 1,
+        ),
+      ),
+      child: Text(s.detailGfxAdjust, style: badgeStyle),
+    );
 
     final content = Ink(
       width: double.infinity,
@@ -1050,90 +1167,58 @@ class _GfxProfileActionCard extends StatelessWidget {
         highlightColor: AppColors.energyOrange.withValues(alpha: 0.04),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.energyOrange.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.energyOrange.withValues(alpha: 0.28),
-                    width: 1,
-                  ),
-                ),
-                child: const Icon(
-                  Icons.tune_rounded,
-                  color: AppColors.energyOrange,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final labelSafe =
+                  _minSafeColumnWidth(context, s.detailGfxProfileLabel, labelStyle);
+              final valueSafe =
+                  _minSafeColumnWidth(context, resolvedLabel, valueStyle);
+              final hintSafe =
+                  _minSafeColumnWidth(context, s.detailGfxHint, hintStyle);
+              var minColumnWidth = labelSafe;
+              if (valueSafe > minColumnWidth) minColumnWidth = valueSafe;
+              if (hintSafe > minColumnWidth) minColumnWidth = hintSafe;
+
+              final badgeW =
+                  _badgeWidth(context, s.detailGfxAdjust, badgeStyle);
+              final reserved = iconSize +
+                  iconGap +
+                  badgeGap +
+                  badgeW +
+                  (inkBorderWidth * 2);
+              final availableForColumn = constraints.maxWidth - reserved;
+
+              if (availableForColumn >= minColumnWidth + rowSafetyMargin) {
+                return Row(
+                  key: const Key('gfxProfileCardRow'),
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Text(
-                      s.detailGfxProfileLabel,
-                      style: const TextStyle(
-                        color: AppColors.textGray,
-                        fontSize: 11,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      resolvedLabel,
-                      style: TextStyle(
-                        color: hasProfile && resolvedProfile != null
-                            ? AppColors.white
-                            : AppColors.textGray.withValues(alpha: 0.55),
-                        fontWeight: hasProfile && resolvedProfile != null
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                        fontSize: 14,
-                        fontStyle: hasProfile && resolvedProfile != null
-                            ? FontStyle.normal
-                            : FontStyle.italic,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      s.detailGfxHint,
-                      style: TextStyle(
-                        color: AppColors.textGray.withValues(alpha: 0.55),
-                        fontSize: 10,
-                        letterSpacing: 0.2,
-                      ),
-                    ),
+                    icon,
+                    const SizedBox(width: iconGap),
+                    Expanded(child: textColumn),
+                    const SizedBox(width: badgeGap),
+                    badge,
                   ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: AppColors.energyOrange.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: AppColors.energyOrange.withValues(alpha: 0.35),
-                    width: 1,
+                );
+              }
+
+              return Column(
+                key: const Key('gfxProfileCardColumn'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      icon,
+                      const SizedBox(width: iconGap),
+                      Expanded(child: textColumn),
+                    ],
                   ),
-                ),
-                child: Text(
-                  s.detailGfxAdjust,
-                  style: const TextStyle(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 10,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-              ),
-            ],
+                  const SizedBox(height: 10),
+                  badge,
+                ],
+              );
+            },
           ),
         ),
       ),
