@@ -1148,8 +1148,8 @@ class _PrepararCTA extends StatelessWidget {
   Widget build(BuildContext context) {
     final enabled = game != null;
     return SizedBox(
+      key: const Key('prepararCTAButton'),
       width: double.infinity,
-      height: 52,
       child: ElevatedButton(
         onPressed: enabled ? onContinue : null,
         style: ElevatedButton.styleFrom(
@@ -1161,9 +1161,14 @@ class _PrepararCTA extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
           ),
           elevation: 0,
+          minimumSize: const Size(double.infinity, 52),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
         child: Text(
           s.prepContinue,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          softWrap: true,
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 14,

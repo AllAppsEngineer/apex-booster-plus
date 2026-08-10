@@ -1816,13 +1816,17 @@ class _ApexScanCard extends StatelessWidget {
         children: [
           Icon(_statusIcon(), color: statusColor, size: 12),
           const SizedBox(width: 5),
-          Text(
-            _statusLabel(s),
-            style: TextStyle(
-              color: statusColor,
-              fontWeight: FontWeight.bold,
-              fontSize: 10,
-              letterSpacing: 0.6,
+          Flexible(
+            child: Text(
+              _statusLabel(s),
+              softWrap: true,
+              maxLines: 2,
+              style: TextStyle(
+                color: statusColor,
+                fontWeight: FontWeight.bold,
+                fontSize: 10,
+                letterSpacing: 0.6,
+              ),
             ),
           ),
         ],
@@ -1841,6 +1845,120 @@ class _ApexScanCard extends StatelessWidget {
           duration: reducedMotion ? 150.ms : 280.ms,
           curve: Curves.easeOutBack,
         );
+  }
+
+  /// A column narrower than a word forces Flutter to hard-break that word
+  /// character by character (there's no way to place it whole on any line):
+  /// unlike a browser's default `overflow-wrap: normal`, Flutter's text
+  /// layout hard-breaks any word that doesn't fit its line, regardless of
+  /// how many characters would otherwise fit. So the only width that is
+  /// actually safe is the FULL natural width of the widest word — a smaller,
+  /// dynamically-measured fragment (e.g. "enough for ~3 characters") still
+  /// lets the Row branch be picked when the column can't fit a whole word,
+  /// which is exactly what produced the physical character-by-character
+  /// wrap this heuristic exists to prevent.
+  double _minSafeColumnWidth(BuildContext context, String text, TextStyle style) {
+    var minSafe = 0.0;
+    for (final word in text.split(' ')) {
+      if (word.isEmpty) continue;
+      final painter = TextPainter(
+        text: TextSpan(text: word, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      if (painter.width > minSafe) minSafe = painter.width;
+    }
+    return minSafe;
+  }
+
+  double _badgeWidth(BuildContext context, String label, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: label, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    // icon(12) + gap(5) + horizontal padding(8*2) + border(~2)
+    return painter.width + 12 + 5 + 16 + 2;
+  }
+
+  /// Decides, from the REAL available width (not a device-model breakpoint),
+  /// whether the icon + title/subtitle + status badge fit comfortably on one
+  /// row. When they don't, the header stacks vertically instead of letting
+  /// the title/subtitle Expanded column collapse into a sliver that forces
+  /// character-by-character wrapping.
+  Widget _buildHeader(BuildContext context, AppStrings s, Color statusColor) {
+    const titleStyle = TextStyle(
+      fontWeight: FontWeight.bold,
+      fontSize: 11,
+      letterSpacing: 1.4,
+    );
+    const subtitleStyle = TextStyle(
+      color: AppColors.textGray,
+      fontSize: 10,
+      letterSpacing: 0.3,
+    );
+    const badgeStyle = TextStyle(
+      fontWeight: FontWeight.bold,
+      fontSize: 10,
+      letterSpacing: 0.6,
+    );
+    const iconSize = 16.0;
+    const iconGap = 8.0;
+    const badgeGap = 8.0;
+
+    final statusLabel = _statusLabel(s);
+    final badge = _buildStatusBadge(s, statusColor);
+    final titleColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('APEX SCAN', style: titleStyle.copyWith(color: statusColor)),
+        const SizedBox(height: 2),
+        Text(s.detailScanSubtitle, style: subtitleStyle),
+      ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final titleSafe = _minSafeColumnWidth(context, 'APEX SCAN', titleStyle);
+        final subtitleSafe =
+            _minSafeColumnWidth(context, s.detailScanSubtitle, subtitleStyle);
+        final minColumnWidth = titleSafe > subtitleSafe ? titleSafe : subtitleSafe;
+        final badgeW = _badgeWidth(context, statusLabel, badgeStyle);
+        final reserved = iconSize + iconGap + badgeGap + badgeW;
+        final availableForColumn = constraints.maxWidth - reserved;
+
+        if (availableForColumn >= minColumnWidth) {
+          return Row(
+            key: const Key('apexScanHeaderRow'),
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Icon(Icons.radar_rounded, color: statusColor, size: iconSize),
+              const SizedBox(width: iconGap),
+              Expanded(child: titleColumn),
+              const SizedBox(width: badgeGap),
+              badge,
+            ],
+          );
+        }
+
+        return Column(
+          key: const Key('apexScanHeaderColumn'),
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Icon(Icons.radar_rounded, color: statusColor, size: iconSize),
+                const SizedBox(width: iconGap),
+                Expanded(child: titleColumn),
+              ],
+            ),
+            const SizedBox(height: 8),
+            badge,
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -1869,40 +1987,7 @@ class _ApexScanCard extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Icon(Icons.radar_rounded, color: statusColor, size: 16),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'APEX SCAN',
-                        style: TextStyle(
-                          color: statusColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 11,
-                          letterSpacing: 1.4,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        s.detailScanSubtitle,
-                        style: const TextStyle(
-                          color: AppColors.textGray,
-                          fontSize: 10,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                _buildStatusBadge(s, statusColor),
-              ],
-            ),
+            child: _buildHeader(context, s, statusColor),
           ),
           Divider(
             height: 1,

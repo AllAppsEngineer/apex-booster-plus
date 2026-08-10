@@ -1152,13 +1152,16 @@ class _AppPickerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
+      key: const Key('appPickerButton'),
       width: double.infinity,
-      height: 48,
       child: OutlinedButton.icon(
         onPressed: onPressed,
         icon: const Icon(Icons.apps_rounded, size: 16),
         label: Text(
           AppStrings(languageNotifier.value).libraryChooseInstalled,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          softWrap: true,
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 13,
@@ -1171,6 +1174,7 @@ class _AppPickerButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
           ),
+          minimumSize: const Size(double.infinity, 48),
         ),
       ),
     ).animate().fadeIn(delay: 400.ms, duration: 500.ms);

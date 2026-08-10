@@ -266,4 +266,61 @@ void main() {
       });
     }
   });
+
+  // ACCESSIBILITY-LARGE-TEXT-U2-FIX — "CONTINUAR PARA DETALHES" was confirmed
+  // physically (S24 Ultra, Android font size at maximum) to be cut/wrapped
+  // because the CTA button sits in a SizedBox with a fixed height (52),
+  // incompatible with the 2-line text extreme textScale demands. These tests
+  // pin the button to grow vertically (minHeight, not a fixed height) instead
+  // of clipping the label.
+  group('CTA "CONTINUAR PARA DETALHES" cresce com fonte extrema', () {
+    testWidgets('textScale 1.0 mantem a altura atual do botao (regressao)',
+        (tester) async {
+      await _pumpPrepararTab(tester, textScale: 1.0);
+
+      expect(tester.takeException(), isNull);
+      final buttonRect =
+          tester.getRect(find.byKey(const Key('prepararCTAButton')));
+      expect(buttonRect.height, closeTo(52, 6));
+    });
+
+    testWidgets(
+        'textScale 2.0: o texto do botao fica inteiramente contido dentro do botao',
+        (tester) async {
+      await _pumpPrepararTab(tester, textScale: 2.0);
+
+      expect(tester.takeException(), isNull);
+      final buttonRect =
+          tester.getRect(find.byKey(const Key('prepararCTAButton')));
+      final textRect = tester.getRect(find.text('CONTINUAR PARA DETALHES'));
+      expect(
+        textRect.height <= buttonRect.height + 0.5,
+        isTrue,
+        reason:
+            'o texto "CONTINUAR PARA DETALHES" (altura ${textRect.height}) '
+            'nao cabe dentro do botao (altura ${buttonRect.height}) — o '
+            'botao precisa crescer verticalmente em vez de cortar o texto',
+      );
+    });
+
+    testWidgets('textScale 2.0: botao cresce alem da altura fixa original',
+        (tester) async {
+      await _pumpPrepararTab(tester, textScale: 2.0);
+
+      expect(tester.takeException(), isNull);
+      final buttonRect =
+          tester.getRect(find.byKey(const Key('prepararCTAButton')));
+      expect(buttonRect.height, greaterThan(52),
+          reason: 'com fonte extrema o botao deve crescer alem dos 52px '
+              'originais para acomodar o texto em 2 linhas');
+    });
+
+    testWidgets('texto do botao permanece centralizado', (tester) async {
+      await _pumpPrepararTab(tester, textScale: 2.0);
+
+      final textWidget =
+          tester.widget<Text>(find.text('CONTINUAR PARA DETALHES'));
+      expect(textWidget.textAlign, TextAlign.center);
+    });
+  });
 }
