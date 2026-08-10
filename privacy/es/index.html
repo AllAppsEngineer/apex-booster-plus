@@ -134,7 +134,7 @@
       <a class="back-link" href="../../">&larr; Volver al inicio</a>
 
       <h1>Política de Privacidad — Apex Booster+</h1>
-      <p class="updated">Última actualización: 28 de julio de 2026 (v2 — incluye captura de pantalla, audio interno del juego, Apex Studio y desbloqueo único)</p>
+      <p class="updated">Última actualización: 30 de julio de 2026 (v3 — elimina el desbloqueo interno/Google Play Billing: Apex Booster+ ahora es una app de pago para descargar, con todas las funciones incluidas desde la instalación)</p>
       <nav class="lang-switch" aria-label="Selector de idioma">
         <a href="../">Português</a>
         <span class="lang-sep">|</span>
@@ -168,7 +168,6 @@
             <tr><td>Indicador de incorporación completada</td><td>Evitar mostrar el tutorial nuevamente al reabrir la app</td></tr>
             <tr><td>Preferencia de Modo Baja Distracción</td><td>Reducir animaciones, brillo y haptics cuando el usuario lo activa</td></tr>
             <tr><td>Estado del Botón Flotante Apex (activado/desactivado)</td><td>Recordar si el usuario eligió mantener activo el atajo de captura</td></tr>
-            <tr><td>Estado local del desbloqueo único</td><td>Caché del estado de la compra — ver sección 8</td></tr>
           </tbody>
         </table>
       </div>
@@ -245,18 +244,22 @@
         <li><strong>Sin recopilación de datos:</strong> el botón no lee, registra ni transmite nada por sí solo — solo abre el flujo de captura descrito anteriormente.</li>
       </ul>
 
-      <h2>8. Desbloqueo Único (Google Play Billing)</h2>
+      <h2>8. Modelo Comercial — Aplicación de Pago para Descargar</h2>
       <p>
-        Apex Booster+ usa el modelo <strong>free install + desbloqueo único</strong> (sin
-        suscripción, sin anuncios). La compra se procesa enteramente mediante la biblioteca
-        oficial <strong>Google Play Billing</strong>, que se comunica directamente con los
-        servidores de Google Play — Apex Booster+ <strong>nunca ve ni almacena</strong> números de
-        tarjeta, datos bancarios ni información de pago.
+        Apex Booster+ es una <strong>aplicación de pago para descargar en Google Play</strong>:
+        compra única de la aplicación, con todas las funciones disponibles desde la primera
+        instalación. No hay suscripción, no hay anuncios y <strong>no hay ninguna compra dentro de
+        la app, paywall o desbloqueo procesado por el código de la app</strong>.
       </p>
-      <ul>
-        <li><strong>Lo que la app recibe:</strong> solo una confirmación de Google Play que indica si la compra se completó o se restauró. Esta confirmación se usa para desbloquear la experiencia completa y se refleja localmente como un valor booleano (comprado/no comprado) en el <code>SharedPreferences</code> del dispositivo.</li>
-        <li><strong>Sin historial de transacciones en la app:</strong> Apex Booster+ no mantiene un registro de montos, fechas de facturación ni método de pago — ese historial se encuentra exclusivamente en la cuenta de Google Play del usuario.</li>
-      </ul>
+      <p>
+        El pago se procesa enteramente mediante <strong>Google Play</strong> en la etapa de
+        instalación/compra de la aplicación, fuera del código de Apex Booster+ — la app
+        <strong>no integra ninguna biblioteca de Billing, no procesa, no ve ni almacena</strong>
+        números de tarjeta, datos bancarios, información de pago ni ningún estado local de
+        "comprado/desbloqueado". Apex Booster+ no mantiene ningún registro de montos, fechas de
+        facturación ni método de pago — ese historial se encuentra exclusivamente en la cuenta de
+        Google Play del usuario, en la tienda, fuera de la app.
+      </p>
 
       <h2>9. Datos No Recopilados</h2>
       <p>Apex Booster+ <strong>no recopila</strong> ninguno de los siguientes datos:</p>
@@ -283,11 +286,12 @@
         <li>Cookies o tecnologías de rastreo.</li>
       </ul>
       <p>
-        La biblioteca oficial de Google Play Billing (usada solo para el desbloqueo único,
-        sección 8) incluye, como parte de su propio funcionamiento interno, componentes estándar
-        de Google Play Services para el diagnóstico de la propia biblioteca. Estos componentes no
-        son configurados ni usados por el código de Apex Booster+ para ningún fin de análisis,
-        publicidad o seguimiento del usuario.
+        Apex Booster+ no integra la biblioteca Google Play Billing ni ningún otro SDK de compra
+        dentro de la app — la app se distribuye como aplicación de pago para descargar, sin
+        componentes de Billing en el código ni en las dependencias (confirmado mediante
+        <code>gradlew :app:dependencies</code>: ninguna referencia a
+        <code>com.android.billingclient:billing</code> ni a los componentes transitivos de Google
+        Play Services que traía).
       </p>
 
       <h2>11. Permisos Utilizados</h2>
@@ -303,7 +307,7 @@
             <tr><td>Servicio en primer plano / captura de pantalla (FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PROJECTION)</td><td>Mantiene la captura de pantalla/video visible al usuario mediante una notificación persistente mientras está activa</td></tr>
             <tr><td>Servicio en primer plano — micrófono (FOREGROUND_SERVICE_MICROPHONE)</td><td>Declarada solo durante una grabación de video con audio interno del juego (sección 5.2) — nunca para captar el micrófono físico</td></tr>
             <tr><td>Grabar audio (RECORD_AUDIO)</td><td>Exigida por la API de Android para la captura de audio interno del juego (sección 5.2); el micrófono físico nunca se lee</td></tr>
-            <tr><td>Estado de red / Wake lock / Facturación (ACCESS_NETWORK_STATE, WAKE_LOCK, com.android.vending.BILLING)</td><td>Incluidas por la biblioteca oficial Google Play Billing (sección 8) para el funcionamiento de la compra — no usadas directamente por el código de la app</td></tr>
+            <tr><td>Estado de red / Wake lock (ACCESS_NETWORK_STATE, WAKE_LOCK)</td><td>Incluidas por la biblioteca <code>androidx.media3</code> (reproducción de video de Apex Studio) — no usadas directamente por el código de la app</td></tr>
           </tbody>
         </table>
       </div>
@@ -314,9 +318,8 @@
         <li><strong>Biblioteca, historial y preferencias:</strong> "Borrar historial" en Configuración elimina las sesiones guardadas; desinstalar la app borra todos los datos locales de <code>SharedPreferences</code>.</li>
         <li><strong>Capturas de pantalla y clips de video:</strong> pueden eliminarse individualmente por el usuario dentro de Apex Studio; desinstalar la app elimina toda la carpeta asociada.</li>
         <li><strong>Medios importados de la galería:</strong> se descartan de la memoria de la app en cuanto se cierra la pantalla del Studio; el archivo original permanece solo donde el usuario ya lo tenía guardado (galería del sistema), fuera del control de Apex Booster+.</li>
-        <li><strong>Estado de desbloqueo:</strong> se elimina al desinstalar la app; puede restaurarse en cualquier momento mediante el botón "Restaurar compra", que consulta nuevamente a Google Play.</li>
       </ul>
-      <p>Como Apex Booster+ no posee servidor propio, no hay retención de datos fuera del dispositivo del usuario.</p>
+      <p>Como Apex Booster+ no posee servidor propio, no hay retención de datos fuera del dispositivo del usuario. La app es de pago para descargar — no existe estado de compra interna, desbloqueo ni entitlement local que retener o restaurar.</p>
 
       <h2>13. Límites y Avisos Importantes</h2>
       <ul>
@@ -332,9 +335,8 @@
         Los datos de preferencias e historial están protegidos por el sandbox de app de Android y
         por el cifrado del sistema de archivos del dispositivo. Las capturas de pantalla y clips
         se guardan en una carpeta específica de la app, no accesible a otras apps sin el permiso
-        explícito del usuario. Las dos únicas comunicaciones de red de la app — la prueba de
-        latencia (sección 3) y el procesamiento de compra mediante Google Play Billing (sección
-        8) — usan la conexión cifrada estándar (HTTPS/TLS) del sistema operativo.
+        explícito del usuario. La única comunicación de red de la app — la prueba de latencia
+        (sección 3) — usa la conexión cifrada estándar (HTTPS/TLS) del sistema operativo.
       </p>
 
       <h2>15. Menores de Edad</h2>
@@ -359,6 +361,7 @@
           <tbody>
             <tr><td>v1</td><td>04/06/2026</td><td>Publicación inicial</td></tr>
             <tr><td>v2</td><td>28/07/2026</td><td>Se agregaron secciones sobre captura de pantalla, audio interno del juego, botón flotante, exportación de video y desbloqueo único; se corrigieron referencias desactualizadas que describían estas funciones como "futuras" cuando ya estaban implementadas; se actualizó la tabla de permisos.</td></tr>
+            <tr><td>v3</td><td>30/07/2026</td><td>Se eliminó el Billing interno (Google Play Billing / <code>in_app_purchase</code>) del código. Apex Booster+ ahora es una aplicación de pago para descargar, sin compras dentro de la app, sin paywall y sin estado local de desbloqueo. Se reescribió la sección 8; se eliminó la referencia a <code>com.android.vending.BILLING</code>, la caché de estado de compra y el botón "Restaurar compra".</td></tr>
           </tbody>
         </table>
       </div>

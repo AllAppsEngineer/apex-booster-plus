@@ -134,7 +134,7 @@
       <a class="back-link" href="../../">&larr; Back to home</a>
 
       <h1>Privacy Policy — Apex Booster+</h1>
-      <p class="updated">Last updated: July 28, 2026 (v2 — adds screen capture, in-game audio, Apex Studio and one-time unlock)</p>
+      <p class="updated">Last updated: July 30, 2026 (v3 — removes the internal unlock/Google Play Billing: Apex Booster+ is now a paid-for-download app, with every feature included from installation)</p>
       <nav class="lang-switch" aria-label="Language selector">
         <a href="../">Português</a>
         <span class="lang-sep">|</span>
@@ -168,7 +168,6 @@
             <tr><td>Onboarding completed flag</td><td>Avoid showing the tutorial again when reopening the app</td></tr>
             <tr><td>Low Distraction Mode preference</td><td>Reduce animations, brightness and haptics when enabled by the user</td></tr>
             <tr><td>Apex Floating Button state (on/off)</td><td>Remember whether the user chose to keep the capture shortcut active</td></tr>
-            <tr><td>Local one-time unlock state</td><td>Cache of the purchase status — see section 8</td></tr>
           </tbody>
         </table>
       </div>
@@ -243,18 +242,21 @@
         <li><strong>No data collection:</strong> the button does not read, log, or transmit anything by itself — it only opens the capture flow described above.</li>
       </ul>
 
-      <h2>8. One-Time Unlock (Google Play Billing)</h2>
+      <h2>8. Commercial Model — Paid App for Download</h2>
       <p>
-        Apex Booster+ uses the <strong>free install + one-time unlock</strong> model (no
-        subscription, no ads). The purchase is processed entirely by the official
-        <strong>Google Play Billing</strong> library, which communicates directly with Google
-        Play's servers — Apex Booster+ <strong>never sees or stores</strong> card numbers, bank
-        details, or payment information.
+        Apex Booster+ is a <strong>paid app for download on Google Play</strong>: a single
+        purchase of the app, with all features available from the first install. There is no
+        subscription, no ads, and <strong>no in-app purchase, paywall, or unlock processed by the
+        app's own code</strong>.
       </p>
-      <ul>
-        <li><strong>What the app receives:</strong> only a confirmation from Google Play stating whether the purchase was completed or restored. This confirmation is used to unlock the full experience and is mirrored locally as a boolean value (purchased/not purchased) in the device's <code>SharedPreferences</code>.</li>
-        <li><strong>No transaction history in the app:</strong> Apex Booster+ does not keep a record of amounts, billing dates, or payment method — that history lives exclusively in the user's Google Play account.</li>
-      </ul>
+      <p>
+        Payment is processed entirely by <strong>Google Play</strong> during the app's
+        installation/purchase step, outside of Apex Booster+'s code — the app <strong>does not
+        integrate any Billing library, and does not process, see, or store</strong> card numbers,
+        bank details, payment information, or any local "purchased/unlocked" state. Apex Booster+
+        keeps no record of amounts, billing dates, or payment method — that history lives
+        exclusively in the user's Google Play account, in the store, outside the app.
+      </p>
 
       <h2>9. Data Not Collected</h2>
       <p>Apex Booster+ <strong>does not collect</strong> any of the following data:</p>
@@ -281,10 +283,12 @@
         <li>Cookies or tracking technologies.</li>
       </ul>
       <p>
-        The official Google Play Billing library (used only for the one-time unlock, section 8)
-        includes, as part of its own internal operation, standard Google Play Services components
-        for the library's own diagnostics. These components are not configured or used by Apex
-        Booster+'s own code for any analytics, advertising, or user-tracking purpose.
+        Apex Booster+ does not integrate the Google Play Billing library or any other in-app
+        purchase SDK — the app is distributed as a paid app for download, with no Billing
+        components in the code or dependencies (confirmed via
+        <code>gradlew :app:dependencies</code>: no reference to
+        <code>com.android.billingclient:billing</code> or the transitive Google Play Services
+        components it used to bring in).
       </p>
 
       <h2>11. Permissions Used</h2>
@@ -300,7 +304,7 @@
             <tr><td>Foreground service / screen capture (FOREGROUND_SERVICE, FOREGROUND_SERVICE_MEDIA_PROJECTION)</td><td>Keeps screen/video capture visible to the user via a persistent notification while active</td></tr>
             <tr><td>Foreground service — microphone (FOREGROUND_SERVICE_MICROPHONE)</td><td>Declared only during a video recording with in-game internal audio (section 5.2) — never to capture the physical microphone</td></tr>
             <tr><td>Record audio (RECORD_AUDIO)</td><td>Required by the Android API for in-game internal audio capture (section 5.2); the physical microphone is never read</td></tr>
-            <tr><td>Network state / Wake lock / Billing (ACCESS_NETWORK_STATE, WAKE_LOCK, com.android.vending.BILLING)</td><td>Brought in by the official Google Play Billing library (section 8) for purchase processing — not used directly by the app's own code</td></tr>
+            <tr><td>Network state / Wake lock (ACCESS_NETWORK_STATE, WAKE_LOCK)</td><td>Brought in by the <code>androidx.media3</code> library (Apex Studio video playback) — not used directly by the app's own code</td></tr>
           </tbody>
         </table>
       </div>
@@ -311,9 +315,8 @@
         <li><strong>Library, history and preferences:</strong> "Clear history" in Settings removes saved sessions; uninstalling the app deletes all local <code>SharedPreferences</code> data.</li>
         <li><strong>Screenshots and video clips:</strong> can be deleted individually by the user inside Apex Studio; uninstalling the app removes the entire associated folder.</li>
         <li><strong>Media imported from the gallery:</strong> discarded from the app's memory as soon as the Studio screen is closed; the original file remains only where the user had already saved it (system gallery), outside Apex Booster+'s control.</li>
-        <li><strong>Unlock status:</strong> removed when the app is uninstalled; can be restored at any time via the "Restore purchase" button, which queries Google Play again.</li>
       </ul>
-      <p>Since Apex Booster+ has no server of its own, there is no data retention outside the user's device.</p>
+      <p>Since Apex Booster+ has no server of its own, there is no data retention outside the user's device. The app is paid for download — there is no in-app purchase status, unlock, or local entitlement to retain or restore.</p>
 
       <h2>13. Limitations and Important Notices</h2>
       <ul>
@@ -328,10 +331,9 @@
       <p>
         Preferences and history data are protected by Android's app sandbox and the device's file
         system encryption. Screenshots and clips live in a folder specific to the app, not
-        accessible to other apps without the user's explicit permission. The app's only two
-        network communications — the latency test (section 3) and purchase processing via Google
-        Play Billing (section 8) — use the operating system's standard encrypted connection
-        (HTTPS/TLS).
+        accessible to other apps without the user's explicit permission. The app's only network
+        communication — the latency test (section 3) — uses the operating system's standard
+        encrypted connection (HTTPS/TLS).
       </p>
 
       <h2>15. Children</h2>
@@ -356,6 +358,7 @@
           <tbody>
             <tr><td>v1</td><td>June 4, 2026</td><td>Initial publication</td></tr>
             <tr><td>v2</td><td>July 28, 2026</td><td>Added sections on screen capture, in-game internal audio, floating button, video export, and one-time unlock; corrected outdated references that described these features as "future" when they were already implemented; updated permissions table.</td></tr>
+            <tr><td>v3</td><td>July 30, 2026</td><td>Removed internal Billing (Google Play Billing / <code>in_app_purchase</code>) from the code. Apex Booster+ is now a paid app for download, with no in-app purchases, no paywall, and no local unlock state. Section 8 rewritten; removed references to <code>com.android.vending.BILLING</code>, the purchase status cache, and the "Restore purchase" button.</td></tr>
           </tbody>
         </table>
       </div>
