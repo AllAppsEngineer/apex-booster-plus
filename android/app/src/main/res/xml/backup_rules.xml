@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BACKUP-RULES-U1-FIX (Android 11 e anteriores, API 23-30 — fallback legado do
+     Auto Backup quando dataExtractionRules não se aplica): mesma política
+     allowlist-only do data_extraction_rules.xml — ver comentário lá. -->
+<full-backup-content>
+    <include domain="sharedpref" path="FlutterSharedPreferences.xml" />
+</full-backup-content>

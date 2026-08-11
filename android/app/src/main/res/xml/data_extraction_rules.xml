@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BACKUP-RULES-U1-FIX (Android 12+ / targetSdk 31+): allowlist-only — apenas o
+     estado operacional do app (biblioteca, histórico, Perfil GFX, idioma,
+     onboarding, preferências locais). O Apex usa exclusivamente a API legada
+     SharedPreferences.getInstance() (shared_preferences_android 2.4.23), que é
+     atendida por LegacySharedPreferencesPlugin e grava em
+     Context.getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE) —
+     ou seja, SharedPreferences nativo do Android
+     (shared_prefs/FlutterSharedPreferences.xml), não Jetpack DataStore. O
+     include usa domain="sharedpref" por isso. Por ser allowlist (só
+     <include>), tudo o que não está listado aqui — screenshots
+     (Pictures/apex_captures), clipes de vídeo (Movies/apex_clips) e os
+     index.json associados — fica implicitamente fora do backup, sem precisar
+     de <exclude> explícito. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="FlutterSharedPreferences.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="FlutterSharedPreferences.xml" />
+    </device-transfer>
+</data-extraction-rules>
