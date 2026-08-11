@@ -134,7 +134,7 @@
       <a class="back-link" href="../">&larr; Voltar para o início</a>
 
       <h1>Política de Privacidade — Apex Booster+</h1>
-      <p class="updated">Última atualização: 30 de julho de 2026 (v3 — remove o desbloqueio interno/Google Play Billing: o Apex Booster+ agora é um aplicativo pago para download, com todos os recursos incluídos desde a instalação)</p>
+      <p class="updated">Última atualização: 10 de agosto de 2026 (v4 — documenta o comportamento real do Android Auto Backup, confirmado fisicamente: biblioteca, histórico, Perfil GFX, idioma, onboarding e preferências podem ser restaurados pelo backup do sistema; mídia do Apex Studio é excluída)</p>
       <nav class="lang-switch" aria-label="Seletor de idioma">
         <span class="lang-current">Português</span>
         <span class="lang-sep">|</span>
@@ -151,8 +151,11 @@
       <h2>2. Dados Armazenados Localmente no Dispositivo</h2>
       <p>
         O Apex Booster+ <strong>não possui servidor próprio</strong>. Os dados abaixo ficam
-        armazenados exclusivamente no seu dispositivo, através do <code>SharedPreferences</code>
-        do Android, e <strong>nunca são enviados para fora dele</strong>:
+        armazenados no seu dispositivo, através do <code>SharedPreferences</code>
+        do Android, e <strong>o Apex Booster+ não os transmite para nenhum servidor próprio da
+        AllAppsEngineer</strong>. Determinadas preferências e dados operacionais podem, no
+        entanto, ser copiados ou transferidos pelos mecanismos de backup, restauração e
+        transferência entre dispositivos do próprio Android — ver seção 2.1:
       </p>
       <div class="table-wrap">
         <table>
@@ -171,7 +174,34 @@
           </tbody>
         </table>
       </div>
-      <p>Esses dados <strong>não são sincronizados, vendidos ou compartilhados</strong> com terceiros.</p>
+      <p>Esses dados <strong>não são sincronizados, vendidos ou compartilhados</strong> com terceiros pelo Apex Booster+.</p>
+
+      <h3>2.1 Cópia de Segurança, Restauração e Transferência entre Dispositivos (Android)</h3>
+      <p>
+        O Apex Booster+ tem o <strong>Android Auto Backup habilitado</strong>, com uma política
+        de backup <strong>seletiva</strong> (allowlist) definida no próprio app. Essas regras
+        cobrem dois comportamentos previstos pela plataforma Android: <strong>cópia de
+        segurança/restauração</strong> e <strong>transferência entre dispositivos</strong>
+        (usada, por exemplo, ao configurar um aparelho novo a partir de um aparelho antigo).
+      </p>
+      <ul>
+        <li><strong>Podem ser incluídos</strong> nesses processos, quando disponíveis no dispositivo ou na conta do usuário: biblioteca de jogos, histórico de sessões, Perfil GFX, idioma, onboarding e preferências/configurações — exatamente os dados listados na tabela acima.</li>
+        <li><strong>Não são incluídos:</strong> screenshots, clipes de vídeo ou qualquer mídia do Apex Studio.</li>
+      </ul>
+      <p>
+        Esse comportamento foi confirmado fisicamente: após desinstalar e reinstalar o mesmo
+        aplicativo em um aparelho de teste, a biblioteca, o histórico, o Perfil GFX, o idioma,
+        o onboarding e as preferências foram restaurados; screenshots e clipes de vídeo não
+        foram.
+      </p>
+      <p>
+        <strong>Quem administra esse processo:</strong> a cópia, a restauração e a transferência
+        não são realizadas por servidor da AllAppsEngineer nem pelo código do Apex Booster+.
+        Esse processo é administrado pelo sistema Android e pelo mecanismo/provedor de backup
+        configurado no dispositivo ou na conta do usuário — não por servidores da
+        AllAppsEngineer. Quando disponível, o usuário pode gerenciar as opções de backup,
+        restauração ou transferência nas configurações do sistema/dispositivo.
+      </p>
 
       <h2>3. Leituras Locais do Dispositivo</h2>
       <p>O app realiza as seguintes leituras <strong>locais</strong> para fins informativos:</p>
@@ -274,7 +304,9 @@
       <p>
         Fotos, vídeos e áudio interno de jogo <strong>só são acessados quando o próprio usuário
         aciona, de forma explícita, a importação da galeria ou a captura descrita na seção 5</strong> —
-        nunca automaticamente, e nunca enviados para fora do dispositivo.
+        nunca automaticamente, e nunca enviados para fora do dispositivo pelo Apex Booster+.
+        Essa mídia também fica explicitamente fora dos mecanismos de backup, restauração e
+        transferência automática do Android (seção 2.1).
       </p>
 
       <h2>10. Compartilhamento de Dados com Terceiros</h2>
@@ -319,7 +351,7 @@
         <li><strong>Capturas de tela e clipes de vídeo:</strong> podem ser excluídos individualmente pelo usuário dentro do Apex Studio; desinstalar o app remove toda a pasta associada.</li>
         <li><strong>Mídia importada da galeria:</strong> descartada da memória do app assim que a tela do Studio é fechada; o arquivo original permanece apenas onde o usuário já o tinha salvo (galeria do sistema), fora do controle do Apex Booster+.</li>
       </ul>
-      <p>Como o Apex Booster+ não possui servidor próprio, não há retenção de dados fora do dispositivo do usuário. O app é pago para download — não há status de compra interna, desbloqueio ou entitlement local para reter ou restaurar.</p>
+      <p>Como o Apex Booster+ não possui servidor próprio, não há retenção de dados por infraestrutura da AllAppsEngineer fora do dispositivo do usuário. Determinadas preferências e dados operacionais (seção 2.1) podem ser copiados ou transferidos pelos mecanismos de backup, restauração e transferência do sistema Android, administrados pelo dispositivo ou pela conta do usuário — não por servidores da AllAppsEngineer. Quando disponível, o usuário pode gerenciar essas opções nas configurações do sistema/dispositivo, independentemente do Apex Booster+. O app é pago para download — não há status de compra interna, desbloqueio ou entitlement local para reter ou restaurar.</p>
 
       <h2>13. Limites e Avisos Importantes</h2>
       <ul>
@@ -362,6 +394,7 @@
             <tr><td>v1</td><td>04/06/2026</td><td>Publicação inicial</td></tr>
             <tr><td>v2</td><td>28/07/2026</td><td>Adicionadas seções sobre captura de tela, áudio interno do jogo, botão flutuante, exportação de vídeo e desbloqueio único; corrigidas referências desatualizadas que descreviam esses recursos como "futuros" quando já estavam implementados; tabela de permissões atualizada.</td></tr>
             <tr><td>v3</td><td>30/07/2026</td><td>Removido o Billing interno (Google Play Billing / <code>in_app_purchase</code>) do código. O Apex Booster+ passa a ser um aplicativo pago para download, sem compras internas, sem paywall e sem estado local de desbloqueio. Seção 8 reescrita; removida a referência a <code>com.android.vending.BILLING</code>, ao cache de status de compra e ao botão "Restaurar compra".</td></tr>
+            <tr><td>v4</td><td>10/08/2026</td><td>Documentado o comportamento real do Android Auto Backup, confirmado fisicamente. Adicionada seção 2.1: biblioteca, histórico, Perfil GFX, idioma, onboarding e preferências podem ser copiados, restaurados ou transferidos pelos mecanismos de backup e transferência entre dispositivos do sistema; screenshots e clipes do Apex Studio são explicitamente excluídos dessa cópia. Seções 2, 9 e 12 ajustadas para não afirmar mais de forma absoluta que os dados "nunca são enviados para fora do dispositivo" — precisão: não são enviados a servidor próprio da AllAppsEngineer; esse processo é administrado pelo sistema Android e pelo mecanismo/provedor de backup configurado no dispositivo ou na conta do usuário, gerenciável pelo usuário quando disponível.</td></tr>
           </tbody>
         </table>
       </div>

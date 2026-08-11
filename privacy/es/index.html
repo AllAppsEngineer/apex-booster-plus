@@ -134,7 +134,7 @@
       <a class="back-link" href="../../">&larr; Volver al inicio</a>
 
       <h1>Política de Privacidad — Apex Booster+</h1>
-      <p class="updated">Última actualización: 30 de julio de 2026 (v3 — elimina el desbloqueo interno/Google Play Billing: Apex Booster+ ahora es una app de pago para descargar, con todas las funciones incluidas desde la instalación)</p>
+      <p class="updated">Última actualización: 10 de agosto de 2026 (v4 — documenta el comportamiento real del Android Auto Backup, confirmado físicamente: biblioteca, historial, Perfil GFX, idioma, incorporación y preferencias pueden restaurarse mediante la copia de seguridad del sistema; los medios de Apex Studio quedan excluidos)</p>
       <nav class="lang-switch" aria-label="Selector de idioma">
         <a href="../">Português</a>
         <span class="lang-sep">|</span>
@@ -151,8 +151,11 @@
       <h2>2. Datos Almacenados Localmente en el Dispositivo</h2>
       <p>
         Apex Booster+ <strong>no posee servidor propio</strong>. Los datos a continuación se
-        almacenan exclusivamente en tu dispositivo, mediante <code>SharedPreferences</code> de
-        Android, y <strong>nunca salen de él</strong>:
+        almacenan en tu dispositivo, mediante <code>SharedPreferences</code> de Android, y
+        <strong>Apex Booster+ no los transmite a ningún servidor propio de
+        AllAppsEngineer</strong>. Sin embargo, determinadas preferencias y datos operativos
+        pueden ser copiados o transferidos por los mecanismos de copia de seguridad,
+        restauración y transferencia entre dispositivos del propio Android — ver sección 2.1:
       </p>
       <div class="table-wrap">
         <table>
@@ -171,7 +174,36 @@
           </tbody>
         </table>
       </div>
-      <p>Estos datos <strong>no se sincronizan, venden ni comparten</strong> con terceros.</p>
+      <p>Estos datos <strong>no se sincronizan, venden ni comparten</strong> con terceros por parte de Apex Booster+.</p>
+
+      <h3>2.1 Copia de Seguridad, Restauración y Transferencia entre Dispositivos (Android)</h3>
+      <p>
+        Apex Booster+ tiene el <strong>Android Auto Backup habilitado</strong>, con una
+        política de copia de seguridad <strong>selectiva</strong> (lista de permitidos)
+        definida en la propia app. Estas reglas cubren dos comportamientos previstos por la
+        plataforma Android: <strong>copia de seguridad/restauración</strong> y
+        <strong>transferencia entre dispositivos</strong> (usada, por ejemplo, al configurar
+        un dispositivo nuevo a partir de uno antiguo).
+      </p>
+      <ul>
+        <li><strong>Pueden incluirse</strong> en estos procesos, cuando estén disponibles en el dispositivo o en la cuenta del usuario: biblioteca de juegos, historial de sesiones, Perfil GFX, idioma, incorporación y preferencias/configuración — exactamente los datos listados en la tabla anterior.</li>
+        <li><strong>No se incluyen:</strong> capturas de pantalla, clips de video ni ningún medio de Apex Studio.</li>
+      </ul>
+      <p>
+        Este comportamiento fue confirmado físicamente: tras desinstalar y reinstalar la misma
+        aplicación en un dispositivo de prueba, la biblioteca, el historial, el Perfil GFX, el
+        idioma, la incorporación y las preferencias se restauraron; las capturas de pantalla y
+        los clips de video no.
+      </p>
+      <p>
+        <strong>Quién administra este proceso:</strong> la copia, la restauración y la
+        transferencia no las realiza ningún servidor de AllAppsEngineer ni el código de Apex
+        Booster+. Este proceso lo administra el sistema Android y el mecanismo/proveedor de
+        copia de seguridad configurado en el dispositivo o en la cuenta del usuario — no
+        servidores de AllAppsEngineer. Cuando esté disponible, el usuario puede gestionar las
+        opciones de copia de seguridad, restauración o transferencia en la configuración del
+        sistema/dispositivo.
+      </p>
 
       <h2>3. Lecturas Locales del Dispositivo</h2>
       <p>La app realiza las siguientes lecturas <strong>locales</strong> con fines informativos:</p>
@@ -274,7 +306,10 @@
       <p>
         Las fotos, videos y el audio interno del juego <strong>solo se acceden cuando el propio
         usuario activa, de forma explícita, la importación desde la galería o la captura descrita
-        en la sección 5</strong> — nunca automáticamente, y nunca se envían fuera del dispositivo.
+        en la sección 5</strong> — nunca automáticamente, y nunca se envían fuera del dispositivo
+        por parte de Apex Booster+. Estos medios también quedan explícitamente fuera de los
+        mecanismos de copia de seguridad, restauración y transferencia automática de Android
+        (sección 2.1).
       </p>
 
       <h2>10. Compartición de Datos con Terceros</h2>
@@ -319,7 +354,7 @@
         <li><strong>Capturas de pantalla y clips de video:</strong> pueden eliminarse individualmente por el usuario dentro de Apex Studio; desinstalar la app elimina toda la carpeta asociada.</li>
         <li><strong>Medios importados de la galería:</strong> se descartan de la memoria de la app en cuanto se cierra la pantalla del Studio; el archivo original permanece solo donde el usuario ya lo tenía guardado (galería del sistema), fuera del control de Apex Booster+.</li>
       </ul>
-      <p>Como Apex Booster+ no posee servidor propio, no hay retención de datos fuera del dispositivo del usuario. La app es de pago para descargar — no existe estado de compra interna, desbloqueo ni entitlement local que retener o restaurar.</p>
+      <p>Como Apex Booster+ no posee servidor propio, no hay retención de datos por parte de la infraestructura de AllAppsEngineer fuera del dispositivo del usuario. Determinadas preferencias y datos operativos (sección 2.1) pueden ser copiados o transferidos por los mecanismos de copia de seguridad, restauración y transferencia del sistema Android, administrados por el dispositivo o la cuenta del usuario — no por servidores de AllAppsEngineer. Cuando esté disponible, el usuario puede gestionar estas opciones en la configuración del sistema/dispositivo, independientemente de Apex Booster+. La app es de pago para descargar — no existe estado de compra interna, desbloqueo ni entitlement local que retener o restaurar.</p>
 
       <h2>13. Límites y Avisos Importantes</h2>
       <ul>
@@ -362,6 +397,7 @@
             <tr><td>v1</td><td>04/06/2026</td><td>Publicación inicial</td></tr>
             <tr><td>v2</td><td>28/07/2026</td><td>Se agregaron secciones sobre captura de pantalla, audio interno del juego, botón flotante, exportación de video y desbloqueo único; se corrigieron referencias desactualizadas que describían estas funciones como "futuras" cuando ya estaban implementadas; se actualizó la tabla de permisos.</td></tr>
             <tr><td>v3</td><td>30/07/2026</td><td>Se eliminó el Billing interno (Google Play Billing / <code>in_app_purchase</code>) del código. Apex Booster+ ahora es una aplicación de pago para descargar, sin compras dentro de la app, sin paywall y sin estado local de desbloqueo. Se reescribió la sección 8; se eliminó la referencia a <code>com.android.vending.BILLING</code>, la caché de estado de compra y el botón "Restaurar compra".</td></tr>
+            <tr><td>v4</td><td>10/08/2026</td><td>Documentado el comportamiento real del Android Auto Backup, confirmado físicamente. Se agregó la sección 2.1: biblioteca, historial, Perfil GFX, idioma, incorporación y preferencias pueden copiarse, restaurarse o transferirse mediante los mecanismos de copia de seguridad y transferencia entre dispositivos del sistema; las capturas de pantalla y los clips de video de Apex Studio quedan explícitamente excluidos de esa copia. Se ajustaron las secciones 2, 9 y 12 para ya no afirmar de forma absoluta que los datos "nunca salen del dispositivo" — precisión: no se envían a un servidor propio de AllAppsEngineer; este proceso lo administra el sistema Android y el mecanismo/proveedor de copia de seguridad configurado en el dispositivo o en la cuenta del usuario, gestionable por el usuario cuando esté disponible.</td></tr>
           </tbody>
         </table>
       </div>

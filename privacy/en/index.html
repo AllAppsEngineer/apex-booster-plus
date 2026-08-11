@@ -134,7 +134,7 @@
       <a class="back-link" href="../../">&larr; Back to home</a>
 
       <h1>Privacy Policy — Apex Booster+</h1>
-      <p class="updated">Last updated: July 30, 2026 (v3 — removes the internal unlock/Google Play Billing: Apex Booster+ is now a paid-for-download app, with every feature included from installation)</p>
+      <p class="updated">Last updated: August 10, 2026 (v4 — documents the actual behavior of Android Auto Backup, physically confirmed: library, history, GFX Profile, language, onboarding and preferences can be restored by the system backup; Apex Studio media is excluded)</p>
       <nav class="lang-switch" aria-label="Language selector">
         <a href="../">Português</a>
         <span class="lang-sep">|</span>
@@ -151,8 +151,11 @@
       <h2>2. Data Stored Locally on the Device</h2>
       <p>
         Apex Booster+ <strong>does not have its own server</strong>. The data below is stored
-        exclusively on your device, through Android's <code>SharedPreferences</code>, and
-        <strong>never leaves it</strong>:
+        on your device, through Android's <code>SharedPreferences</code>, and <strong>Apex
+        Booster+ does not transmit it to any server of its own operated by
+        AllAppsEngineer</strong>. Certain preferences and operational data may, however, be
+        copied or transferred by Android's own backup, restore, and device-transfer
+        mechanisms — see section 2.1:
       </p>
       <div class="table-wrap">
         <table>
@@ -171,7 +174,33 @@
           </tbody>
         </table>
       </div>
-      <p>This data is <strong>not synced, sold, or shared</strong> with third parties.</p>
+      <p>This data is <strong>not synced, sold, or shared</strong> with third parties by Apex Booster+.</p>
+
+      <h3>2.1 Backup, Restore, and Device Transfer (Android)</h3>
+      <p>
+        Apex Booster+ has <strong>Android Auto Backup enabled</strong>, with a
+        <strong>selective</strong> (allowlist) backup policy defined within the app itself.
+        These rules cover two behaviors provided by the Android platform:
+        <strong>backup/restore</strong> and <strong>device transfer</strong> (used, for
+        example, when setting up a new device from an old one).
+      </p>
+      <ul>
+        <li><strong>May be included</strong> in these processes, when available on the device or in the user's account: game library, session history, GFX Profile, language, onboarding and preferences/settings — exactly the data listed in the table above.</li>
+        <li><strong>Not included:</strong> screenshots, video clips, or any Apex Studio media.</li>
+      </ul>
+      <p>
+        This behavior was physically confirmed: after uninstalling and reinstalling the same
+        app on a test device, the library, history, GFX Profile, language, onboarding, and
+        preferences were restored; screenshots and video clips were not.
+      </p>
+      <p>
+        <strong>Who administers this process:</strong> the backup, restore, and transfer are
+        not performed by an AllAppsEngineer server or by Apex Booster+'s own code. This
+        process is administered by the Android system and by the backup mechanism/provider
+        configured on the device or in the user's account — not by AllAppsEngineer's servers.
+        When available, the user can manage backup, restore, or transfer options in the
+        system/device settings.
+      </p>
 
       <h2>3. Local Device Readings</h2>
       <p>The app performs the following <strong>local</strong> readings for informational purposes:</p>
@@ -271,7 +300,9 @@
       <p>
         Photos, videos, and in-game internal audio are <strong>only accessed when the user
         explicitly triggers gallery import or the capture described in section 5</strong> — never
-        automatically, and never sent outside the device.
+        automatically, and never sent outside the device by Apex Booster+. This media is also
+        explicitly excluded from Android's backup, restore, and device-transfer
+        mechanisms (section 2.1).
       </p>
 
       <h2>10. Data Sharing with Third Parties</h2>
@@ -316,7 +347,7 @@
         <li><strong>Screenshots and video clips:</strong> can be deleted individually by the user inside Apex Studio; uninstalling the app removes the entire associated folder.</li>
         <li><strong>Media imported from the gallery:</strong> discarded from the app's memory as soon as the Studio screen is closed; the original file remains only where the user had already saved it (system gallery), outside Apex Booster+'s control.</li>
       </ul>
-      <p>Since Apex Booster+ has no server of its own, there is no data retention outside the user's device. The app is paid for download — there is no in-app purchase status, unlock, or local entitlement to retain or restore.</p>
+      <p>Since Apex Booster+ has no server of its own, there is no data retention by AllAppsEngineer's infrastructure outside the user's device. Certain preferences and operational data (section 2.1) may be copied or transferred by the Android system's backup, restore, and device-transfer mechanisms, administered by the device or the user's account — not by AllAppsEngineer's servers. When available, the user can manage these options in the system/device settings, independently of Apex Booster+. The app is paid for download — there is no in-app purchase status, unlock, or local entitlement to retain or restore.</p>
 
       <h2>13. Limitations and Important Notices</h2>
       <ul>
@@ -359,6 +390,7 @@
             <tr><td>v1</td><td>June 4, 2026</td><td>Initial publication</td></tr>
             <tr><td>v2</td><td>July 28, 2026</td><td>Added sections on screen capture, in-game internal audio, floating button, video export, and one-time unlock; corrected outdated references that described these features as "future" when they were already implemented; updated permissions table.</td></tr>
             <tr><td>v3</td><td>July 30, 2026</td><td>Removed internal Billing (Google Play Billing / <code>in_app_purchase</code>) from the code. Apex Booster+ is now a paid app for download, with no in-app purchases, no paywall, and no local unlock state. Section 8 rewritten; removed references to <code>com.android.vending.BILLING</code>, the purchase status cache, and the "Restore purchase" button.</td></tr>
+            <tr><td>v4</td><td>August 10, 2026</td><td>Documented the actual behavior of Android Auto Backup, physically confirmed. Added section 2.1: library, history, GFX Profile, language, onboarding and preferences can be copied, restored, or transferred by the system's backup and device-transfer mechanisms; Apex Studio screenshots and video clips are explicitly excluded from that copy. Sections 2, 9, and 12 adjusted to no longer state absolutely that data "never leaves the device" — precision added: it is not sent to a server operated by AllAppsEngineer; this process is administered by the Android system and by the backup mechanism/provider configured on the device or in the user's account, manageable by the user when available.</td></tr>
           </tbody>
         </table>
       </div>
