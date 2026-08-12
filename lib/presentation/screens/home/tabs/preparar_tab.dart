@@ -308,6 +308,7 @@ class _PrepararTabState extends State<PrepararTab> {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: const Color(0xFF111111),
+      isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -1225,10 +1226,8 @@ class _GameSelectorSheet extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.45,
-          ),
+        Flexible(
+          fit: FlexFit.loose,
           child: ListView.builder(
             shrinkWrap: true,
             padding: const EdgeInsets.symmetric(horizontal: 16),
