@@ -1,5 +1,4 @@
-package com.allappsengineer.apex_booster_plus
-
+package com.allappsengineer.apexboosterplus
 import android.util.AtomicFile
 import java.io.File
 import java.io.FileNotFoundException

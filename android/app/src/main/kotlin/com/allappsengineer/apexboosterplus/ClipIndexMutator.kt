@@ -1,5 +1,4 @@
-package com.allappsengineer.apex_booster_plus
-
+package com.allappsengineer.apexboosterplus
 import java.util.UUID
 
 // AUDIO-CAPTURE-U2.4: pure JVM logic for index.json entries — no android.*,

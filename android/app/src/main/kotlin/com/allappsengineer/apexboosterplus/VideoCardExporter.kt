@@ -1,5 +1,4 @@
-package com.allappsengineer.apex_booster_plus
-
+package com.allappsengineer.apexboosterplus
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory

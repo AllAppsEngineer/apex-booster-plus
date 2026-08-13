@@ -1,5 +1,4 @@
-package com.allappsengineer.apex_booster_plus
-
+package com.allappsengineer.apexboosterplus
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager

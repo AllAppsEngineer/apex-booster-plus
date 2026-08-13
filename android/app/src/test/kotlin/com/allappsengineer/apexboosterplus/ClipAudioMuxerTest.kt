@@ -1,5 +1,4 @@
-package com.allappsengineer.apex_booster_plus
-
+package com.allappsengineer.apexboosterplus
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
