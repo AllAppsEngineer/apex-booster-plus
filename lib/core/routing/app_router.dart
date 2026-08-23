@@ -1,9 +1,11 @@
 import 'package:go_router/go_router.dart';
 import 'app_route_observer.dart';
 import '../../domain/entities/apex_game.dart';
+import '../onboarding/onboarding_flow.dart';
 import '../../presentation/screens/splash/splash_screen.dart';
 import '../../presentation/screens/welcome/welcome_screen.dart';
 import '../../presentation/screens/how_it_works/how_it_works_screen.dart';
+import '../../presentation/screens/core_features/core_features_screen.dart';
 import '../../presentation/screens/permissions/permissions_screen.dart';
 import '../../presentation/screens/home/home_screen.dart';
 import '../../presentation/screens/game_detail/game_detail_screen.dart';
@@ -23,15 +25,27 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/welcome',
-      builder: (context, state) => const WelcomeScreen(),
+      builder: (context, state) => WelcomeScreen(
+        mode: onboardingModeFrom(state.extra),
+      ),
     ),
     GoRoute(
       path: '/how-it-works',
-      builder: (context, state) => const HowItWorksScreen(),
+      builder: (context, state) => HowItWorksScreen(
+        mode: onboardingModeFrom(state.extra),
+      ),
+    ),
+    GoRoute(
+      path: '/core-features',
+      builder: (context, state) => CoreFeaturesScreen(
+        mode: onboardingModeFrom(state.extra),
+      ),
     ),
     GoRoute(
       path: '/permissions',
-      builder: (context, state) => const PermissionsScreen(),
+      builder: (context, state) => PermissionsScreen(
+        mode: onboardingModeFrom(state.extra),
+      ),
     ),
     GoRoute(
       path: '/home',

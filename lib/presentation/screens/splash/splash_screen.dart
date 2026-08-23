@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
+import '../../../core/onboarding/onboarding_flow.dart';
 import '../../../core/onboarding/onboarding_service.dart';
 import '../../widgets/apex_background.dart';
 
@@ -19,6 +20,8 @@ class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
   late final AnimationController _ring1;
   late final AnimationController _ring2;
+  bool _sequenceStarted = false;
+  bool _navigated = false;
 
   @override
   void initState() {
@@ -26,22 +29,37 @@ class _SplashScreenState extends State<SplashScreen>
     _ring1 = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2000),
-    )..repeat();
+    );
     _ring2 = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2000),
       value: 1.0,
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _startSequence());
+  }
+
+  void _startSequence() {
+    if (_sequenceStarted || !mounted) return;
+    _sequenceStarted = true;
+    debugPrint('[PERF-STARTUP] splash visual sequence started');
+    _ring1.repeat();
     Future.delayed(const Duration(milliseconds: 800), () {
       if (mounted) _ring2.repeat();
     });
-    Future.delayed(const Duration(milliseconds: 1200), () async {
-      debugPrint('[PERF-STARTUP] splash navigate');
-      if (!mounted) return;
-      final prefs = await SharedPreferences.getInstance();
-      final done = OnboardingService(prefs).isDone();
-      if (mounted) context.go(done ? '/home' : '/welcome');
-    });
+    Future.delayed(const Duration(milliseconds: 1200), _navigate);
+  }
+
+  Future<void> _navigate() async {
+    if (_navigated || !mounted) return;
+    debugPrint('[PERF-STARTUP] splash navigate');
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted || _navigated) return;
+    _navigated = true;
+    final needsOnboarding = OnboardingService(prefs).needsOnboarding();
+    context.go(
+      needsOnboarding ? '/welcome' : '/home',
+      extra: OnboardingMode.firstRunOrUpgrade,
+    );
   }
 
   @override

@@ -4,11 +4,14 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
+import '../../../core/onboarding/onboarding_flow.dart';
 import '../../widgets/apex_background.dart';
 import '../../widgets/apex_feature_card.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
+  final OnboardingMode mode;
+
+  const WelcomeScreen({super.key, required this.mode});
 
   @override
   Widget build(BuildContext context) {
@@ -25,13 +28,23 @@ class WelcomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Spacer(flex: 2),
-                    _buildHero(context, s),
-                    const Spacer(flex: 2),
-                    _buildFeatures(s),
-                    const Spacer(flex: 1),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 20),
+                            _buildHero(context, s),
+                            const SizedBox(height: 20),
+                            _buildFeatures(s),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     _buildCta(context, s),
-                    const SizedBox(height: 36),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -68,6 +81,14 @@ class WelcomeScreen extends StatelessWidget {
             letterSpacing: 1.2,
           ),
         ).animate().fadeIn(delay: 250.ms, duration: 600.ms),
+        const SizedBox(height: 12),
+        Text(
+          s.welcomeIntroLine,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: AppColors.textGray,
+            height: 1.5,
+          ),
+        ).animate().fadeIn(delay: 320.ms, duration: 600.ms),
       ],
     );
   }
@@ -103,47 +124,64 @@ class WelcomeScreen extends StatelessWidget {
   }
 
   Widget _buildCta(BuildContext context, AppStrings s) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.apexGreen.withValues(alpha: 0.28),
-            blurRadius: 18,
-            spreadRadius: 1,
-          ),
-        ],
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        child: ElevatedButton(
-          onPressed: () => context.push('/how-it-works'),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.apexGreen,
-            foregroundColor: AppColors.background,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(vertical: 18),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(6),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                s.welcomeCtaStart,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 2.0,
-                  fontSize: 15,
-                ),
+    return Column(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(6),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.apexGreen.withValues(alpha: 0.28),
+                blurRadius: 18,
+                spreadRadius: 1,
               ),
-              const SizedBox(width: 10),
-              const Icon(Icons.arrow_forward_ios, size: 13),
             ],
           ),
+          child: SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: () => context.push('/how-it-works', extra: mode),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.apexGreen,
+                foregroundColor: AppColors.background,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    s.welcomeCtaStart,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 2.0,
+                      fontSize: 15,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Icon(Icons.arrow_forward_ios, size: 13),
+                ],
+              ),
+            ),
+          ),
         ),
-      ),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: () => finishOnboarding(context, mode),
+          child: Text(
+            s.welcomeCtaSkip,
+            style: TextStyle(
+              color: AppColors.textGray.withValues(alpha: 0.85),
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.0,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ],
     ).animate().fadeIn(delay: 800.ms, duration: 500.ms);
   }
 }
