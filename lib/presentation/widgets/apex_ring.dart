@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/apex_theme_colors.dart';
 
 /// Anel de progresso animado do Apex Visual System.
 ///
@@ -25,6 +26,9 @@ class ApexRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final clamped = progress.clamp(0.0, 1.0);
+    final trackColor =
+        Theme.of(context).extension<ApexThemeColors>()?.ringTrack ??
+        AppColors.white.withValues(alpha: 0.07);
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(begin: 0.0, end: clamped),
       duration: reducedMotion
@@ -35,7 +39,11 @@ class ApexRing extends StatelessWidget {
         width: size,
         height: size,
         child: CustomPaint(
-          painter: _ApexRingPainter(progress: value, color: color),
+          painter: _ApexRingPainter(
+            progress: value,
+            color: color,
+            trackColor: trackColor,
+          ),
           child: child != null ? Center(child: child) : null,
         ),
       ),
@@ -46,8 +54,13 @@ class ApexRing extends StatelessWidget {
 class _ApexRingPainter extends CustomPainter {
   final double progress;
   final Color color;
+  final Color trackColor;
 
-  const _ApexRingPainter({required this.progress, required this.color});
+  const _ApexRingPainter({
+    required this.progress,
+    required this.color,
+    required this.trackColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -58,7 +71,7 @@ class _ApexRingPainter extends CustomPainter {
       center,
       radius,
       Paint()
-        ..color = AppColors.white.withValues(alpha: 0.07)
+        ..color = trackColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4
         ..strokeCap = StrokeCap.round,
@@ -97,5 +110,7 @@ class _ApexRingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ApexRingPainter old) =>
-      old.progress != progress || old.color != color;
+      old.progress != progress ||
+      old.color != color ||
+      old.trackColor != trackColor;
 }
