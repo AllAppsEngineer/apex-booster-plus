@@ -345,6 +345,30 @@ class AppStrings {
     AppLanguage.es   => 'SOBRE',
   };
 
+  String get aboutRateLabel => switch (lang) {
+    AppLanguage.ptBr => 'Avalie o Apex Booster+',
+    AppLanguage.en   => 'Rate Apex Booster+',
+    AppLanguage.es   => 'Califica Apex Booster+',
+  };
+
+  String get aboutRateSubtitle => switch (lang) {
+    AppLanguage.ptBr => 'Sua opinião ajuda a melhorar o aplicativo.',
+    AppLanguage.en   => 'Your feedback helps us improve the app.',
+    AppLanguage.es   => 'Tu opinión nos ayuda a mejorar la aplicación.',
+  };
+
+  String get aboutRateAction => switch (lang) {
+    AppLanguage.ptBr => 'Avaliar',
+    AppLanguage.en   => 'Rate',
+    AppLanguage.es   => 'Calificar',
+  };
+
+  String get aboutRateOpenError => switch (lang) {
+    AppLanguage.ptBr => 'Não foi possível abrir a Google Play.',
+    AppLanguage.en   => 'Could not open Google Play.',
+    AppLanguage.es   => 'No se pudo abrir Google Play.',
+  };
+
   String get aboutPrivacyLabel => switch (lang) {
     AppLanguage.ptBr => 'Política de Privacidade',
     AppLanguage.en   => 'Privacy Policy',

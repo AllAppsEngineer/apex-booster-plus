@@ -217,4 +217,98 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  // ─── Avalie o aplicativo — APEX-FEEDBACK-U2B ────────────────────────────────
+
+  const playStoreUrl =
+      'https://play.google.com/store/apps/details?id=com.allappsengineer.apexboosterplus';
+
+  testWidgets('card Sobre exibe item Avalie o Apex Booster+ em PT-BR',
+      (tester) async {
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+    expect(find.text('Avalie o Apex Booster+'), findsOneWidget);
+  });
+
+  testWidgets('card Sobre exibe item Rate Apex Booster+ em EN', (tester) async {
+    languageNotifier.value = AppLanguage.en;
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+    expect(find.text('Rate Apex Booster+'), findsOneWidget);
+  });
+
+  testWidgets('card Sobre exibe item Califica Apex Booster+ em ES',
+      (tester) async {
+    languageNotifier.value = AppLanguage.es;
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+    expect(find.text('Califica Apex Booster+'), findsOneWidget);
+  });
+
+  testWidgets(
+      'tocar em Avalie o Apex Booster+ abre a Play Store via canal nativo',
+      (tester) async {
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+
+    final rateLabel = find.text('Avalie o Apex Booster+');
+    await tester.ensureVisible(rateLabel);
+    await tester.pumpAndSettle();
+    await tester.tap(rateLabel);
+    await tester.pumpAndSettle();
+
+    expect(_appsChannelCalls, hasLength(1));
+    expect(_appsChannelCalls.single.method, 'openUrl');
+    expect(_appsChannelCalls.single.arguments, {'url': playStoreUrl});
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'falha ao abrir Play Store (ACTIVITY_NOT_FOUND) exibe erro sem crash',
+      (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_appsChannel, (call) async {
+      _appsChannelCalls.add(call);
+      if (call.method == 'openUrl') {
+        throw PlatformException(
+          code: 'ACTIVITY_NOT_FOUND',
+          message: 'No app can open this URL',
+        );
+      }
+      return null;
+    });
+
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+
+    final rateLabel = find.text('Avalie o Apex Booster+');
+    await tester.ensureVisible(rateLabel);
+    await tester.pumpAndSettle();
+    await tester.tap(rateLabel);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Não foi possível abrir a Google Play.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'Politica de Privacidade continua funcionando apos adicao do item Avaliar',
+      (tester) async {
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+
+    final privacyLabel = find.text('Política de Privacidade');
+    await tester.ensureVisible(privacyLabel);
+    await tester.pumpAndSettle();
+    await tester.tap(privacyLabel);
+    await tester.pumpAndSettle();
+
+    expect(_appsChannelCalls, hasLength(1));
+    expect(_appsChannelCalls.single.method, 'openUrl');
+    expect(
+      _appsChannelCalls.single.arguments,
+      {'url': 'https://allappsengineer.github.io/apex-booster-plus/privacy/'},
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
