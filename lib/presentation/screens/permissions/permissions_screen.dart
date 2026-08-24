@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
-import '../../../core/onboarding/onboarding_service.dart';
+import '../../../core/onboarding/onboarding_flow.dart';
 import '../../widgets/apex_background.dart';
 import '../../widgets/apex_feature_card.dart';
 
 class PermissionsScreen extends StatelessWidget {
-  const PermissionsScreen({super.key});
+  final OnboardingMode mode;
+
+  const PermissionsScreen({super.key, required this.mode});
 
   @override
   Widget build(BuildContext context) {
@@ -27,21 +28,24 @@ class PermissionsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 8),
-                    _buildBackNav(context, s),
-                    const SizedBox(height: 20),
-                    _buildHeader(context, s),
-                    const SizedBox(height: 8),
-                    _buildSubtitle(context, s),
-                    const SizedBox(height: 16),
                     Expanded(
                       child: SingleChildScrollView(
                         physics: const BouncingScrollPhysics(),
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            const SizedBox(height: 8),
+                            _buildBackNav(context, s),
+                            const SizedBox(height: 20),
+                            _buildHeader(context, s),
+                            const SizedBox(height: 8),
+                            _buildSubtitle(context, s),
+                            const SizedBox(height: 16),
                             _buildCards(s),
                             const SizedBox(height: 20),
                             _buildTrustMessage(context, s),
+                            const SizedBox(height: 12),
+                            _buildInfoNote(context, s),
                             const SizedBox(height: 8),
                           ],
                         ),
@@ -148,6 +152,17 @@ class PermissionsScreen extends StatelessWidget {
     ).animate().fadeIn(delay: 720.ms, duration: 500.ms);
   }
 
+  Widget _buildInfoNote(BuildContext context, AppStrings s) {
+    return Text(
+      s.permissionsReadyInfoNote,
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+        color: AppColors.textGray,
+        height: 1.4,
+      ),
+    ).animate().fadeIn(delay: 760.ms, duration: 500.ms);
+  }
+
   Widget _buildCta(BuildContext context, AppStrings s) {
     return Container(
       decoration: BoxDecoration(
@@ -163,11 +178,7 @@ class PermissionsScreen extends StatelessWidget {
       child: SizedBox(
         width: double.infinity,
         child: ElevatedButton(
-          onPressed: () async {
-            final prefs = await SharedPreferences.getInstance();
-            await OnboardingService(prefs).markDone();
-            if (context.mounted) context.go('/home');
-          },
+          onPressed: () => finishOnboarding(context, mode),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.apexGreen,
             foregroundColor: AppColors.background,
@@ -178,7 +189,7 @@ class PermissionsScreen extends StatelessWidget {
             ),
           ),
           child: Text(
-            s.permissionsCta,
+            s.permissionsFinalCta,
             style: const TextStyle(
               fontWeight: FontWeight.bold,
               letterSpacing: 2.0,

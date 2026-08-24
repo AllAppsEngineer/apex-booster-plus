@@ -4,11 +4,14 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
+import '../../../core/onboarding/onboarding_flow.dart';
 import '../../widgets/apex_background.dart';
 import '../../widgets/apex_feature_card.dart';
 
 class HowItWorksScreen extends StatelessWidget {
-  const HowItWorksScreen({super.key});
+  final OnboardingMode mode;
+
+  const HowItWorksScreen({super.key, required this.mode});
 
   @override
   Widget build(BuildContext context) {
@@ -25,15 +28,27 @@ class HowItWorksScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const SizedBox(height: 8),
-                    _buildBackNav(context),
-                    const Spacer(flex: 2),
-                    _buildHeader(context, s),
-                    const SizedBox(height: 20),
-                    _buildCards(s),
-                    const Spacer(flex: 2),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 8),
+                            _buildBackNav(context),
+                            const SizedBox(height: 20),
+                            _buildHeader(context, s),
+                            const SizedBox(height: 8),
+                            _buildFlowIntro(context, s),
+                            const SizedBox(height: 16),
+                            _buildCards(s),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
                     _buildCta(context, s),
-                    const SizedBox(height: 36),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -66,6 +81,15 @@ class HowItWorksScreen extends StatelessWidget {
     ).animate().fadeIn(delay: 120.ms, duration: 500.ms);
   }
 
+  Widget _buildFlowIntro(BuildContext context, AppStrings s) {
+    return Text(
+      s.howItWorksFlowIntro,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+        color: AppColors.textGray,
+      ),
+    ).animate().fadeIn(delay: 160.ms, duration: 500.ms);
+  }
+
   Widget _buildCards(AppStrings s) {
     return Column(
       children: [
@@ -78,24 +102,24 @@ class HowItWorksScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         ApexFeatureCard(
-          badge: 'GFX',
-          title: 'GFX Local',
-          subtitle: s.howItWorksCardGfxSubtitle,
+          badge: 'SCAN',
+          title: s.howItWorksCardScanTitle,
+          subtitle: s.howItWorksCardScanSubtitle,
           accentColor: AppColors.cyberBlue,
           delay: 320.ms,
         ),
         const SizedBox(height: 12),
         ApexFeatureCard(
-          badge: 'SCAN',
-          title: 'Apex Scan',
-          subtitle: s.howItWorksCardScanSubtitle,
+          badge: 'PREP',
+          title: s.howItWorksCardPrepTitle,
+          subtitle: s.howItWorksCardPrepSubtitle,
           accentColor: AppColors.cyberBlue,
           delay: 440.ms,
         ),
         const SizedBox(height: 12),
         ApexFeatureCard(
           badge: 'GO',
-          title: 'Launcher',
+          title: s.howItWorksCardPlayTitle,
           subtitle: s.howItWorksCardGoSubtitle,
           accentColor: AppColors.apexGreen,
           delay: 560.ms,
@@ -119,7 +143,7 @@ class HowItWorksScreen extends StatelessWidget {
       child: SizedBox(
         width: double.infinity,
         child: ElevatedButton(
-          onPressed: () => context.push('/permissions'),
+          onPressed: () => context.push('/core-features', extra: mode),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.apexGreen,
             foregroundColor: AppColors.background,

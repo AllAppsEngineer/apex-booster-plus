@@ -546,6 +546,20 @@ class AppStrings {
     AppLanguage.es   => 'Reduce animaciones, vibraciones e intensidad visual cuando esté disponible.',
   };
 
+  // ─── Settings / Onboarding replay — APEX-FEEDBACK-U1B ───────────────────────
+
+  String get settingsReplayOnboardingTitle => switch (lang) {
+    AppLanguage.ptBr => 'Ver introdução novamente',
+    AppLanguage.en   => 'Watch the intro again',
+    AppLanguage.es   => 'Ver la introducción de nuevo',
+  };
+
+  String get settingsReplayOnboardingSubtitle => switch (lang) {
+    AppLanguage.ptBr => 'Reveja a jornada de boas-vindas do Apex Booster+.',
+    AppLanguage.en   => 'Revisit the Apex Booster+ welcome journey.',
+    AppLanguage.es   => 'Vuelve a ver la bienvenida de Apex Booster+.',
+  };
+
   // ─── Home / Início — LANG-U1.3 ───────────────────────────────────────────────
 
   String get homeTitle => switch (lang) {
@@ -1325,6 +1339,24 @@ class AppStrings {
     AppLanguage.es   => 'EMPEZAR',
   };
 
+  String get welcomeCtaSkip => switch (lang) {
+    AppLanguage.ptBr => 'Pular',
+    AppLanguage.en   => 'Skip',
+    AppLanguage.es   => 'Omitir',
+  };
+
+  String get welcomeIntroLine => switch (lang) {
+    AppLanguage.ptBr =>
+      'Organize seus jogos, prepare cada sessão e acompanhe suas '
+      'informações antes de entrar em ação.',
+    AppLanguage.en   =>
+      'Organize your games, prepare every session, and check your '
+      'information before you head into action.',
+    AppLanguage.es   =>
+      'Organiza tus juegos, prepara cada sesión y consulta tu '
+      'información antes de entrar en acción.',
+  };
+
   // ─── Onboarding / HowItWorks — LANG-U1.3B ────────────────────────────────────
 
   String get howItWorksTitle => switch (lang) {
@@ -1361,6 +1393,106 @@ class AppStrings {
     AppLanguage.ptBr => 'ENTENDI',
     AppLanguage.en   => 'GOT IT',
     AppLanguage.es   => 'ENTENDIDO',
+  };
+
+  // ─── Onboarding / HowItWorks funnel — APEX-FEEDBACK-U1B ─────────────────────
+
+  String get howItWorksFlowIntro => switch (lang) {
+    AppLanguage.ptBr => 'Veja o fluxo em 4 passos:',
+    AppLanguage.en   => "Here's the flow in 4 steps:",
+    AppLanguage.es   => 'Mira el flujo en 4 pasos:',
+  };
+
+  String get howItWorksCardScanTitle => switch (lang) {
+    AppLanguage.ptBr => 'Apex Scan',
+    AppLanguage.en   => 'Apex Scan',
+    AppLanguage.es   => 'Apex Scan',
+  };
+
+  String get howItWorksCardPrepTitle => switch (lang) {
+    AppLanguage.ptBr => 'Preparação',
+    AppLanguage.en   => 'Preparation',
+    AppLanguage.es   => 'Preparación',
+  };
+
+  String get howItWorksCardPrepSubtitle => switch (lang) {
+    AppLanguage.ptBr => 'Carregue o perfil GFX e prepare a sessão antes de jogar.',
+    AppLanguage.en   => 'Load your GFX profile and prepare the session before playing.',
+    AppLanguage.es   => 'Carga tu perfil GFX y prepara la sesión antes de jugar.',
+  };
+
+  String get howItWorksCardPlayTitle => switch (lang) {
+    AppLanguage.ptBr => 'Jogar',
+    AppLanguage.en   => 'Play',
+    AppLanguage.es   => 'Jugar',
+  };
+
+  // ─── Onboarding / Core Features — APEX-FEEDBACK-U1B ──────────────────────────
+
+  String get coreFeaturesTitle => switch (lang) {
+    AppLanguage.ptBr => 'O que você tem em mãos',
+    AppLanguage.en   => 'What you have at hand',
+    AppLanguage.es   => 'Lo que tienes a mano',
+  };
+
+  String get coreFeaturesSubtitle => switch (lang) {
+    AppLanguage.ptBr => 'Os recursos principais do Apex Booster+.',
+    AppLanguage.en   => "Apex Booster+'s main features.",
+    AppLanguage.es   => 'Las funciones principales de Apex Booster+.',
+  };
+
+  String get coreFeaturesCardLibraryTitle => switch (lang) {
+    AppLanguage.ptBr => 'Biblioteca Gamer',
+    AppLanguage.en   => 'Gamer Library',
+    AppLanguage.es   => 'Biblioteca Gamer',
+  };
+
+  String get coreFeaturesCardLibrarySubtitle => switch (lang) {
+    AppLanguage.ptBr => 'Organize seus jogos.',
+    AppLanguage.en   => 'Organize your games.',
+    AppLanguage.es   => 'Organiza tus juegos.',
+  };
+
+  String get coreFeaturesCardScanTitle => switch (lang) {
+    AppLanguage.ptBr => 'Apex Scan',
+    AppLanguage.en   => 'Apex Scan',
+    AppLanguage.es   => 'Apex Scan',
+  };
+
+  String get coreFeaturesCardScanSubtitle => switch (lang) {
+    AppLanguage.ptBr => 'Confira o estado da preparação.',
+    AppLanguage.en   => 'Check your preparation status.',
+    AppLanguage.es   => 'Consulta el estado de la preparación.',
+  };
+
+  String get coreFeaturesCardGfxTitle => switch (lang) {
+    AppLanguage.ptBr => 'Perfis GFX',
+    AppLanguage.en   => 'GFX Profiles',
+    AppLanguage.es   => 'Perfiles GFX',
+  };
+
+  String get coreFeaturesCardGfxSubtitle => switch (lang) {
+    AppLanguage.ptBr => 'Organize preferências por jogo.',
+    AppLanguage.en   => 'Organize preferences per game.',
+    AppLanguage.es   => 'Organiza preferencias por juego.',
+  };
+
+  String get coreFeaturesCardStudioTitle => switch (lang) {
+    AppLanguage.ptBr => 'Apex Studio',
+    AppLanguage.en   => 'Apex Studio',
+    AppLanguage.es   => 'Apex Studio',
+  };
+
+  String get coreFeaturesCardStudioSubtitle => switch (lang) {
+    AppLanguage.ptBr => 'Screenshots e gravação de tela.',
+    AppLanguage.en   => 'Screenshots and screen recording.',
+    AppLanguage.es   => 'Capturas y grabación de pantalla.',
+  };
+
+  String get coreFeaturesCta => switch (lang) {
+    AppLanguage.ptBr => 'CONTINUAR',
+    AppLanguage.en   => 'CONTINUE',
+    AppLanguage.es   => 'CONTINUAR',
   };
 
   // ─── Onboarding / Permissions — LANG-U1.3B ───────────────────────────────────
@@ -1456,6 +1588,23 @@ class AppStrings {
     AppLanguage.ptBr => 'CONTINUAR',
     AppLanguage.en   => 'CONTINUE',
     AppLanguage.es   => 'CONTINUAR',
+  };
+
+  // ─── Onboarding / Permissions Ready — APEX-FEEDBACK-U1B ─────────────────────
+
+  String get permissionsReadyInfoNote => switch (lang) {
+    AppLanguage.ptBr =>
+      'Algumas funções só vão pedir permissão quando você realmente usá-las.',
+    AppLanguage.en   =>
+      "Some features will only request permission when you actually use them.",
+    AppLanguage.es   =>
+      'Algunas funciones solo pedirán permiso cuando realmente las uses.',
+  };
+
+  String get permissionsFinalCta => switch (lang) {
+    AppLanguage.ptBr => 'IR PARA O APEX',
+    AppLanguage.en   => 'GO TO APEX',
+    AppLanguage.es   => 'IR A APEX',
   };
 
   // ─── Library / Biblioteca — LANG-U1.5 ────────────────────────────────────────

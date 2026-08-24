@@ -11,6 +11,7 @@ import 'package:apex_booster_plus/data/services/external_url_service.dart';
 import 'package:apex_booster_plus/data/services/focus_mode_service_impl.dart';
 import 'package:apex_booster_plus/domain/services/focus_mode_service.dart';
 import 'package:apex_booster_plus/core/accessibility/low_distraction_service.dart';
+import 'package:apex_booster_plus/core/onboarding/onboarding_flow.dart';
 import 'package:apex_booster_plus/presentation/widgets/apex_background.dart';
 import 'package:apex_booster_plus/presentation/widgets/apex_badge.dart';
 import 'package:apex_booster_plus/presentation/widgets/social/floating_capture_card.dart';
@@ -45,6 +46,8 @@ class ConfiguracoesTab extends StatelessWidget {
                   _LowDistractionCard(),
                   const SizedBox(height: 12),
                   FloatingCaptureCard(),
+                  const SizedBox(height: 12),
+                  _ReplayOnboardingCard(),
                   const SizedBox(height: 12),
                   _AboutCard(),
                 ],
@@ -812,6 +815,95 @@ class _LowDistractionCardState extends State<_LowDistractionCard> {
     )
         .animate()
         .fadeIn(delay: 160.ms, duration: 500.ms)
+        .slideY(begin: 0.04, end: 0, duration: 380.ms);
+  }
+}
+
+// ─── Ver introdução novamente — APEX-FEEDBACK-U1B ───────────────────────────
+
+class _ReplayOnboardingCard extends StatelessWidget {
+  const _ReplayOnboardingCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings(languageNotifier.value);
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: () => context.push('/welcome', extra: OnboardingMode.replay),
+        borderRadius: BorderRadius.circular(12),
+        splashColor: AppColors.apexGreen.withValues(alpha: 0.08),
+        highlightColor: AppColors.apexGreen.withValues(alpha: 0.04),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.apexGreen.withValues(alpha: 0.08),
+                AppColors.white.withValues(alpha: 0.03),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.apexGreen.withValues(alpha: 0.22),
+              width: 1,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.apexGreen.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.play_circle_outline_rounded,
+                  color: AppColors.apexGreen,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.settingsReplayOnboardingTitle,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      s.settingsReplayOnboardingSubtitle,
+                      style: TextStyle(
+                        color: AppColors.textGray.withValues(alpha: 0.8),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.apexGreen.withValues(alpha: 0.45),
+                size: 18,
+              ),
+            ],
+          ),
+        ),
+      ),
+    )
+        .animate()
+        .fadeIn(delay: 180.ms, duration: 500.ms)
         .slideY(begin: 0.04, end: 0, duration: 380.ms);
   }
 }

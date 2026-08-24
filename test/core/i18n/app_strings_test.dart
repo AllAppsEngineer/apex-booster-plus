@@ -766,6 +766,63 @@ void main() {
     });
   });
 
+  // ─── Onboarding v2 — APEX-FEEDBACK-U1B ───────────────────────────────────────
+
+  group('AppStrings — Onboarding v2 (APEX-FEEDBACK-U1B)', () {
+    void expectNonEmptyAndDiffers(String Function(AppStrings) getter, String name) {
+      test('$name is non-empty for all languages and differs ptBr vs en', () {
+        expect(getter(ptBr), isNotEmpty, reason: 'ptBr.$name');
+        expect(getter(en), isNotEmpty, reason: 'en.$name');
+        expect(getter(es), isNotEmpty, reason: 'es.$name');
+        expect(getter(ptBr), isNot(equals(getter(en))), reason: name);
+      });
+    }
+
+    expectNonEmptyAndDiffers((s) => s.welcomeCtaSkip, 'welcomeCtaSkip');
+    expectNonEmptyAndDiffers((s) => s.welcomeIntroLine, 'welcomeIntroLine');
+    expectNonEmptyAndDiffers((s) => s.howItWorksFlowIntro, 'howItWorksFlowIntro');
+    expectNonEmptyAndDiffers((s) => s.howItWorksCardPrepTitle, 'howItWorksCardPrepTitle');
+    expectNonEmptyAndDiffers(
+        (s) => s.howItWorksCardPrepSubtitle, 'howItWorksCardPrepSubtitle');
+    expectNonEmptyAndDiffers((s) => s.howItWorksCardPlayTitle, 'howItWorksCardPlayTitle');
+    expectNonEmptyAndDiffers((s) => s.coreFeaturesTitle, 'coreFeaturesTitle');
+    expectNonEmptyAndDiffers((s) => s.coreFeaturesSubtitle, 'coreFeaturesSubtitle');
+    expectNonEmptyAndDiffers(
+        (s) => s.coreFeaturesCardLibraryTitle, 'coreFeaturesCardLibraryTitle');
+    expectNonEmptyAndDiffers(
+        (s) => s.coreFeaturesCardLibrarySubtitle, 'coreFeaturesCardLibrarySubtitle');
+    expectNonEmptyAndDiffers(
+        (s) => s.coreFeaturesCardScanSubtitle, 'coreFeaturesCardScanSubtitle');
+    expectNonEmptyAndDiffers(
+        (s) => s.coreFeaturesCardGfxTitle, 'coreFeaturesCardGfxTitle');
+    expectNonEmptyAndDiffers(
+        (s) => s.coreFeaturesCardGfxSubtitle, 'coreFeaturesCardGfxSubtitle');
+    expectNonEmptyAndDiffers(
+        (s) => s.coreFeaturesCardStudioSubtitle, 'coreFeaturesCardStudioSubtitle');
+    expectNonEmptyAndDiffers((s) => s.coreFeaturesCta, 'coreFeaturesCta');
+    expectNonEmptyAndDiffers(
+        (s) => s.permissionsReadyInfoNote, 'permissionsReadyInfoNote');
+    expectNonEmptyAndDiffers((s) => s.permissionsFinalCta, 'permissionsFinalCta');
+    expectNonEmptyAndDiffers(
+        (s) => s.settingsReplayOnboardingTitle, 'settingsReplayOnboardingTitle');
+    expectNonEmptyAndDiffers(
+        (s) => s.settingsReplayOnboardingSubtitle, 'settingsReplayOnboardingSubtitle');
+
+    test('permissionsFinalCta reads "IR PARA O APEX" in ptBr', () {
+      expect(ptBr.permissionsFinalCta, 'IR PARA O APEX');
+    });
+
+    // Brand names ("Apex Scan", "Apex Studio") are intentionally identical
+    // across languages — checked for non-emptiness only, not divergence.
+    test('brand-name getters are non-empty for all languages', () {
+      for (final s in [ptBr, en, es]) {
+        expect(s.howItWorksCardScanTitle, isNotEmpty);
+        expect(s.coreFeaturesCardScanTitle, isNotEmpty);
+        expect(s.coreFeaturesCardStudioTitle, isNotEmpty);
+      }
+    });
+  });
+
   // ─── PrepararTab new strings — LANG-U1.4B ────────────────────────────────────
 
   group('AppStrings — PrepararTab new strings (LANG-U1.4B)', () {
