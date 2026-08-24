@@ -2,59 +2,74 @@
 
 ## App name
 
-Apex Booster +
+Apex Booster+
 
 ---
 
 ## Short description (max. 80 characters)
 
-Prepare your gaming session. Organize games, scan your device, and play.
+Game booster for session prep, game organization, GFX profiles and Apex Ping.
 
 ---
 
 ## Long description
 
-Apex Booster + is the gaming prep app that transforms your routine before you play.
+Apex Booster+ is a game booster for preparation, analysis, and organization on Android. Organize your games, review session information, use local GFX profiles, check connectivity with Apex Ping, and prepare each match in a clear, focused gaming experience.
 
-Organize your game library, analyze your device's real status, load your preference
-profile, and start every session with focus, style, and control.
+At the center of the experience is the Apex Preparation Panel.
 
-── WHAT APEX BOOSTER + DOES ──
+During preparation, the panel guides you through a visual readiness sequence and shows these states: FPS: OK · RAM: OK · GPU: OK · Ping: OK · Optimization: OK.
 
-▸ Personal game library
-Add your favorite games directly from your installed apps. Favorite, organize, and
-quickly access any game in your collection.
+When the flow is complete, the interface displays: Boost applied · Performance improved.
 
-▸ Apex Scan — Local device diagnostic
-Check available RAM status and app-measured latency before your session. Real data,
-read directly from your own device.
+These states are part of the Apex Booster+ preparation interface and do not represent guaranteed increases in FPS, RAM, or GPU performance, nor guaranteed Ping reduction. Real metrics available on the device, such as RAM information and latency measured by Apex Ping, are shown separately.
 
-▸ GFX profile per game
-Save a visual preference per game — Balanced, Performance, Quality, or Battery Saver.
-Your profile is stored locally and loaded automatically next session.
+KEY FEATURES
 
-▸ Apex Boost Mode
-Activate the Apex prep sequence before entering your game. A cinematic visual experience
-that loads your profile and opens the game with style.
+APEX PREPARATION PANEL
+Follow each step before launching your game through a fast, visual, easy-to-understand flow.
 
-▸ Session history
-Every session is recorded automatically. Track when you played, which profile was active,
-and what local data was available.
+APEX SCAN
+Review the local session state, game link, selected profile, and available device information before you play.
 
-▸ Gamer Focus Mode
-Enable full focus before playing with Android Do Not Disturb integration. Opt-in and
-reversible at any time.
+APEX PING
+Run a quick connectivity check and view latency before starting your session.
 
-▸ Three language support
-Português, English and Español — switchable directly in settings.
+GAME LIBRARY
+Organize your games in one place and quickly access the titles you use most.
 
-── HONEST PREPARATION ──
+LOCAL GFX PROFILES
+Save GFX preferences per game and keep your profiles organized for different experiences. Apex Booster+ does not automatically change internal game settings.
 
-Apex Booster + does not modify third-party games, does not alter CPU, GPU, or internal
-resolution, does not automatically clear RAM, and does not promise ping reduction or
-FPS increase. The app prepares your session, organizes your library, and displays real
-data from your own device.
+PREPARE AND OPEN GAME
+Move from preparation to gameplay through a simple flow designed to reduce steps and distractions before you play.
 
-No ads. No subscription. Just prep, focus, and play.
+GAMER FOCUS MODE
+Use Android focus features to reduce interruptions during your session when supported by the device.
+
+SESSION HISTORY
+Review previous sessions and follow your preparation routine over time.
+
+APEX STUDIO
+Capture screenshots, record your screen, and organize gameplay moments in one dedicated area. Internal audio recording may be available when allowed by Android and by the game or app being used.
+
+RESULT CARD AND SHARING
+Create visual records of your sessions and share media using the options available on Android.
+
+LOW DISTRACTION MODE
+Reduce animations, vibration, and visual intensity when available for a more discreet experience.
+
+HONEST BOOSTER MODE
+Clearly understand what Apex Booster+ does and does not promise. The app does not guarantee higher FPS, add RAM, alter the GPU, promise lower Ping, or modify game code.
+
+TRANSPARENT GAMING PREPARATION
+
+Apex Booster+ brings preparation, organization, local analysis, and gaming tools together in one experience.
+
+The app does not modify internal files of other apps, unlock protected features, or apply hidden changes to games.
+
+Operational data stays on the device. Some preferences may participate in Android backup and restore, while media created in Apex Studio stays outside that backup.
+
+Apex Booster+.
 
 Prepare. Scan. Play.
