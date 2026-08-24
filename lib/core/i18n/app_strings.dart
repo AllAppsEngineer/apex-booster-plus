@@ -202,6 +202,44 @@ class AppStrings {
     AppLanguage.es   => 'Seleccionar idioma',
   };
 
+  // ─── Tema do aplicativo — APEX-FEEDBACK-U4D ──────────────────────────────────
+
+  String get themeModeCardTitle => switch (lang) {
+    AppLanguage.ptBr => 'Tema do aplicativo',
+    AppLanguage.en   => 'App theme',
+    AppLanguage.es   => 'Tema de la app',
+  };
+
+  String get themeModeCardSubtitle => switch (lang) {
+    AppLanguage.ptBr => 'Escolha se o Apex segue o sistema ou usa um tema específico.',
+    AppLanguage.en   => 'Choose whether Apex follows the system or uses a specific theme.',
+    AppLanguage.es   => 'Elige si Apex sigue el sistema o utiliza un tema específico.',
+  };
+
+  String get themeModeSheetTitle => switch (lang) {
+    AppLanguage.ptBr => 'Selecionar tema',
+    AppLanguage.en   => 'Select theme',
+    AppLanguage.es   => 'Seleccionar tema',
+  };
+
+  String get themeModeSystemLabel => switch (lang) {
+    AppLanguage.ptBr => 'Sistema',
+    AppLanguage.en   => 'System',
+    AppLanguage.es   => 'Sistema',
+  };
+
+  String get themeModeLightLabel => switch (lang) {
+    AppLanguage.ptBr => 'Claro',
+    AppLanguage.en   => 'Light',
+    AppLanguage.es   => 'Claro',
+  };
+
+  String get themeModeDarkLabel => switch (lang) {
+    AppLanguage.ptBr => 'Escuro',
+    AppLanguage.en   => 'Dark',
+    AppLanguage.es   => 'Oscuro',
+  };
+
   // ─── Settings / Configurações — LANG-U1.2 ────────────────────────────────────
 
   String get settingsTitle => switch (lang) {

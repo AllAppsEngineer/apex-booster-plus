@@ -6,6 +6,8 @@ import 'package:apex_booster_plus/core/constants/app_colors.dart';
 import 'package:apex_booster_plus/core/i18n/app_language.dart';
 import 'package:apex_booster_plus/core/i18n/app_strings.dart';
 import 'package:apex_booster_plus/core/i18n/language_service.dart';
+import 'package:apex_booster_plus/core/theme/app_theme_mode.dart';
+import 'package:apex_booster_plus/core/theme/theme_mode_service.dart';
 import 'package:apex_booster_plus/data/repositories/shared_preferences_session_repository.dart';
 import 'package:apex_booster_plus/data/services/external_url_service.dart';
 import 'package:apex_booster_plus/data/services/focus_mode_service_impl.dart';
@@ -23,7 +25,7 @@ class ConfiguracoesTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: languageNotifier,
+      listenable: Listenable.merge([languageNotifier, themeModeNotifier]),
       builder: (context, _) {
         return ApexBackground(
           child: SafeArea(
@@ -40,6 +42,8 @@ class ConfiguracoesTab extends StatelessWidget {
                   _ClearHistoryCard(),
                   const SizedBox(height: 12),
                   _LanguageCard(),
+                  const SizedBox(height: 12),
+                  _ThemeModeCard(),
                   const SizedBox(height: 12),
                   _HonestBoosterCard(),
                   const SizedBox(height: 12),
@@ -706,6 +710,243 @@ class _LanguageOption extends StatelessWidget {
               const Icon(
                 Icons.check_rounded,
                 color: AppColors.cyberBlue,
+                size: 18,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Tema do aplicativo — APEX-FEEDBACK-U4D ─────────────────────────────────
+
+String _themeModeLabel(AppStrings s, AppThemeMode mode) => switch (mode) {
+      AppThemeMode.system => s.themeModeSystemLabel,
+      AppThemeMode.light => s.themeModeLightLabel,
+      AppThemeMode.dark => s.themeModeDarkLabel,
+    };
+
+class _ThemeModeCard extends StatelessWidget {
+  const _ThemeModeCard();
+
+  Future<void> _onTap(BuildContext context) async {
+    final prefs = await SharedPreferences.getInstance();
+    final service = ThemeModeService(prefs);
+
+    if (!context.mounted) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: const Color(0xFF1A1A1A),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => _ThemeModeSheet(service: service),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings(languageNotifier.value);
+    final current = themeModeNotifier.value;
+
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: () => _onTap(context),
+        borderRadius: BorderRadius.circular(12),
+        splashColor: AppColors.energyOrange.withValues(alpha: 0.08),
+        highlightColor: AppColors.energyOrange.withValues(alpha: 0.04),
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.energyOrange.withValues(alpha: 0.08),
+                AppColors.white.withValues(alpha: 0.03),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.energyOrange.withValues(alpha: 0.22),
+              width: 1,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: AppColors.energyOrange.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.brightness_6_rounded,
+                  color: AppColors.energyOrange,
+                  size: 18,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      s.themeModeCardTitle,
+                      style: const TextStyle(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      s.themeModeCardSubtitle,
+                      style: TextStyle(
+                        color: AppColors.textGray.withValues(alpha: 0.8),
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.energyOrange.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: AppColors.energyOrange.withValues(alpha: 0.28),
+                    width: 1,
+                  ),
+                ),
+                child: Text(
+                  _themeModeLabel(s, current),
+                  style: const TextStyle(
+                    color: AppColors.energyOrange,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.3,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.energyOrange.withValues(alpha: 0.45),
+                size: 18,
+              ),
+            ],
+          ),
+        ),
+      ),
+    )
+        .animate()
+        .fadeIn(delay: 140.ms, duration: 500.ms)
+        .slideY(begin: 0.04, end: 0, duration: 380.ms);
+  }
+}
+
+class _ThemeModeSheet extends StatelessWidget {
+  final ThemeModeService service;
+
+  const _ThemeModeSheet({required this.service});
+
+  Future<void> _selectMode(BuildContext context, AppThemeMode mode) async {
+    try {
+      await service.save(mode);
+      themeModeNotifier.value = mode;
+    } catch (_) {
+      // Persistence failed — keep the previous mode active, never crash.
+    }
+    if (context.mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppStrings(languageNotifier.value);
+    final current = themeModeNotifier.value;
+
+    return SafeArea(
+      top: false,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+            child: Text(
+              s.themeModeSheetTitle,
+              style: const TextStyle(
+                color: AppColors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+                letterSpacing: 0.2,
+              ),
+            ),
+          ),
+          const Divider(color: Color(0xFF2A2A2A), height: 1),
+          for (final mode in AppThemeMode.values)
+            _ThemeModeOption(
+              mode: mode,
+              current: current,
+              label: _themeModeLabel(s, mode),
+              onSelected: () => _selectMode(context, mode),
+            ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}
+
+class _ThemeModeOption extends StatelessWidget {
+  final AppThemeMode mode;
+  final AppThemeMode current;
+  final String label;
+  final VoidCallback onSelected;
+
+  const _ThemeModeOption({
+    required this.mode,
+    required this.current,
+    required this.label,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isSelected = mode == current;
+
+    return InkWell(
+      onTap: onSelected,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color:
+                      isSelected ? AppColors.energyOrange : AppColors.white,
+                  fontWeight:
+                      isSelected ? FontWeight.w600 : FontWeight.normal,
+                  fontSize: 15,
+                ),
+              ),
+            ),
+            if (isSelected)
+              const Icon(
+                Icons.check_rounded,
+                color: AppColors.energyOrange,
                 size: 18,
               ),
           ],
