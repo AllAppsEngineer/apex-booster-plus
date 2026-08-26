@@ -100,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (!didPop) _onPopInvoked();
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: IndexedStack(
           index: _selectedIndex,
           children: List.generate(6, (i) {

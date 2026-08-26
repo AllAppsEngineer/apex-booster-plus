@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
+import '../../../core/theme/apex_theme_colors.dart';
 import '../../../domain/entities/studio_template_spec.dart';
 
 /// STUDIO-TEMPLATE-ASSETS-U2: lets the user pick orientation (Vertical or
@@ -28,6 +29,9 @@ class StudioTemplateSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppStrings(lang);
     final templates = studioTemplatesFor(orientation);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -77,7 +81,9 @@ class StudioTemplateSelector extends StatelessWidget {
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
-                            color: selected ? AppColors.apexGreen : const Color(0xFF2A2A2A),
+                            color: selected
+                                ? AppColors.apexGreen
+                                : (isDark ? const Color(0xFF2A2A2A) : colors.divider),
                             width: selected ? 2 : 1,
                           ),
                         ),
@@ -87,11 +93,17 @@ class StudioTemplateSelector extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
+                      // Selected-state text renders apexGreen directly on
+                      // the page background (not a tinted chip) — fails
+                      // 4.5:1 in Light; migrated to greenOnContainerLight.
+                      // Dark unchanged.
                       Text(
                         t.displayName,
                         style: TextStyle(
                           fontSize: 10,
-                          color: selected ? AppColors.apexGreen : const Color(0xFFA1A1AA),
+                          color: selected
+                              ? (isDark ? AppColors.apexGreen : colors.greenOnContainerLight)
+                              : (isDark ? const Color(0xFFA1A1AA) : colors.textSecondary),
                           fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
                         ),
                         maxLines: 1,
@@ -118,6 +130,9 @@ class _OrientationChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -125,16 +140,25 @@ class _OrientationChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColors.apexGreen.withValues(alpha: 0.12) : const Color(0xFF111111),
+          color: selected
+              ? AppColors.apexGreen.withValues(alpha: 0.12)
+              : (isDark ? const Color(0xFF111111) : colors.cardSurface),
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-            color: selected ? AppColors.apexGreen.withValues(alpha: 0.4) : const Color(0xFF2A2A2A),
+            color: selected
+                ? AppColors.apexGreen.withValues(alpha: 0.4)
+                : (isDark ? const Color(0xFF2A2A2A) : colors.divider),
           ),
         ),
+        // Selected-state text is apexGreen foreground on this chip's own
+        // 12%-tint (near-white in Light) — migrated to greenOnContainerLight
+        // (fails 4.5:1 otherwise). Dark unchanged.
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? AppColors.apexGreen : const Color(0xFFA1A1AA),
+            color: selected
+                ? (isDark ? AppColors.apexGreen : colors.greenOnContainerLight)
+                : (isDark ? const Color(0xFFA1A1AA) : colors.textSecondary),
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),

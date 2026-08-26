@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:apex_booster_plus/core/constants/app_colors.dart';
 import 'package:apex_booster_plus/core/i18n/app_language.dart';
 import 'package:apex_booster_plus/core/i18n/app_strings.dart';
 import 'package:apex_booster_plus/core/theme/app_theme.dart';
 import 'package:apex_booster_plus/core/theme/app_theme_mode.dart';
+import 'package:apex_booster_plus/core/theme/apex_theme_colors.dart';
 import 'package:apex_booster_plus/core/theme/theme_mode_service.dart';
 import 'package:apex_booster_plus/presentation/screens/home/tabs/configuracoes_tab.dart';
 
@@ -95,6 +97,9 @@ void _clearAllChannels() {
         .setMockMethodCallHandler(MethodChannel(name), null);
   }
 }
+
+Color? _colorOf(WidgetTester tester, String text) =>
+    tester.widget<Text>(find.text(text)).style?.color;
 
 // ─── Tests ───────────────────────────────────────────────────────────────────
 
@@ -425,4 +430,108 @@ void main() {
     ).brightness;
     expect(brightness, Brightness.dark);
   });
+
+  // ── APEX-FEEDBACK-U4E-PREMIUM / Task 1 — migração de cor Light/Dark ──────
+  // Título/subtítulo do cabeçalho usavam AppColors.white/textGray fixos
+  // (pensados para o Dark), resultando em contraste quase nulo no Light.
+  // Estes testes fixam o uso dos tokens ApexThemeColors (textPrimary/
+  // textSecondary) em Light e pinam os valores Dark como regressão zero
+  // (dark.textPrimary == AppColors.white e dark.textSecondary ==
+  // AppColors.textGray, byte a byte) — mesmo padrão de
+  // inicio_tab_theme_test.dart.
+
+  testWidgets('ConfiguracoesTab renderiza em Light sem exceção', (
+    tester,
+  ) async {
+    themeModeNotifier.value = AppThemeMode.light;
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(ConfiguracoesTab), findsOneWidget);
+  });
+
+  testWidgets('ConfiguracoesTab continua renderizando em Dark sem exceção', (
+    tester,
+  ) async {
+    themeModeNotifier.value = AppThemeMode.dark;
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(ConfiguracoesTab), findsOneWidget);
+  });
+
+  testWidgets('título usa textPrimary do tema em Light', (tester) async {
+    themeModeNotifier.value = AppThemeMode.light;
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+    final s = AppStrings(languageNotifier.value);
+    expect(
+      _colorOf(tester, s.settingsTitle),
+      ApexThemeColors.light.textPrimary,
+    );
+  });
+
+  testWidgets('subtítulo usa textSecondary do tema em Light', (tester) async {
+    themeModeNotifier.value = AppThemeMode.light;
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+    final s = AppStrings(languageNotifier.value);
+    expect(
+      _colorOf(tester, s.settingsSubtitle),
+      ApexThemeColors.light.textSecondary,
+    );
+  });
+
+  testWidgets('título permanece AppColors.white em Dark (regressão zero)', (
+    tester,
+  ) async {
+    themeModeNotifier.value = AppThemeMode.dark;
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+    final s = AppStrings(languageNotifier.value);
+    expect(_colorOf(tester, s.settingsTitle), AppColors.white);
+  });
+
+  testWidgets(
+    'subtítulo permanece AppColors.textGray em Dark (regressão zero)',
+    (tester) async {
+      themeModeNotifier.value = AppThemeMode.dark;
+      await tester.pumpWidget(_wrapConfig());
+      await tester.pumpAndSettle();
+      final s = AppStrings(languageNotifier.value);
+      expect(_colorOf(tester, s.settingsSubtitle), AppColors.textGray);
+    },
+  );
+
+  testWidgets(
+    'seletor de tema reporta o mesmo modo selecionado em Light e em Dark '
+    '(paridade funcional — nenhuma lógica de seleção foi alterada)',
+    (tester) async {
+      // Partindo do Light, seleciona Escuro.
+      themeModeNotifier.value = AppThemeMode.light;
+      await tester.pumpWidget(_wrapConfig());
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Tema do aplicativo'));
+      await tester.tap(find.text('Tema do aplicativo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Escuro').last);
+      await tester.pumpAndSettle();
+
+      expect(themeModeNotifier.value, AppThemeMode.dark);
+
+      // Partindo do Dark, seleciona Claro.
+      themeModeNotifier.value = AppThemeMode.dark;
+      await tester.pumpWidget(_wrapConfig());
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.text('Tema do aplicativo'));
+      await tester.tap(find.text('Tema do aplicativo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Claro'));
+      await tester.pumpAndSettle();
+
+      expect(themeModeNotifier.value, AppThemeMode.light);
+    },
+  );
 }

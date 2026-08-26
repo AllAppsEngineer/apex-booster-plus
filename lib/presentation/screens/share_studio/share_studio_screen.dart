@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
+import '../../../core/theme/apex_theme_colors.dart';
 import '../../../data/services/screen_capture_gallery_service.dart';
 import '../../../data/services/template_compositor.dart';
 import '../../../data/services/video_card_export_service.dart';
@@ -60,6 +61,12 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
 
   int get _tms => DateTime.now().millisecondsSinceEpoch - _t0;
 
+  // Light-theme migration (Task 3): Dark stays byte-identical via `_isDark`
+  // ternaries everywhere below; Light reads real ApexThemeColors tokens.
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  ApexThemeColors get _colors =>
+      Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
+
   @override
   void initState() {
     super.initState();
@@ -101,6 +108,9 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
   Future<void> _showVideoPreview() async {
     final path = _mediaPath;
     if (path == null || !_mediaIsVideo) return;
+    // Class B (Task 3 judgment call): fullscreen video preview — a media
+    // viewer, conventionally dark-chrome in both themes. barrierColor and
+    // _VideoPreviewDialog itself (below) are not migrated.
     await showDialog<void>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.85),
@@ -198,7 +208,7 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(s.apexStudioMediaError),
-          backgroundColor: const Color(0xFF1A1A1A),
+          backgroundColor: _isDark ? const Color(0xFF1A1A1A) : _colors.surfaceContainerHigh,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -211,7 +221,7 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
     debugPrint('[ApexStudio] T+${_tms}ms apex captures sheet opened (async load)');
     final selected = await showModalBottomSheet<CapturedScreenshot>(
       context: context,
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: _isDark ? const Color(0xFF111111) : _colors.surfaceContainerHigh,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -242,9 +252,17 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
   }
 
   Future<_MediaType?> _showMediaTypeSheet(AppStrings s) {
+    // Judgment call (Task 3 brief): this is a plain option-list sheet (no
+    // media/photo content shown, structurally identical to _LanguageSheet/
+    // _ThemeModeSheet migrated in Task 1) — Class C, migrates like any other
+    // bottom sheet. The content-bearing capture GRID (_ApexCapturesSheet
+    // below, its own overlays only) and the fullscreen _VideoPreviewDialog
+    // are the actual Class-B "media viewer" cases and stay dark-chrome.
+    final isDark = _isDark;
+    final colors = _colors;
     return showModalBottomSheet<_MediaType>(
       context: context,
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: isDark ? const Color(0xFF111111) : colors.surfaceContainerHigh,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -257,34 +275,41 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFF333333),
+                color: isDark ? const Color(0xFF333333) : colors.divider,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             const SizedBox(height: 12),
             ListTile(
-              leading: const Icon(Icons.image_outlined, color: Colors.white),
+              leading: Icon(Icons.image_outlined,
+                  color: isDark ? Colors.white : colors.textPrimary),
               title: Text(
                 s.apexStudioPickImage,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+                style: TextStyle(
+                    color: isDark ? Colors.white : colors.textPrimary,
+                    fontSize: 15),
               ),
               onTap: () => Navigator.pop(context, _MediaType.image),
             ),
             ListTile(
-              leading:
-                  const Icon(Icons.videocam_outlined, color: Colors.white),
+              leading: Icon(Icons.videocam_outlined,
+                  color: isDark ? Colors.white : colors.textPrimary),
               title: Text(
                 s.apexStudioPickVideo,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+                style: TextStyle(
+                    color: isDark ? Colors.white : colors.textPrimary,
+                    fontSize: 15),
               ),
               onTap: () => Navigator.pop(context, _MediaType.video),
             ),
             ListTile(
-              leading:
-                  const Icon(Icons.collections_outlined, color: Colors.white),
+              leading: Icon(Icons.collections_outlined,
+                  color: isDark ? Colors.white : colors.textPrimary),
               title: Text(
                 s.apexStudioPickApexCapture,
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+                style: TextStyle(
+                    color: isDark ? Colors.white : colors.textPrimary,
+                    fontSize: 15),
               ),
               onTap: () => Navigator.pop(context, _MediaType.apexCapture),
             ),
@@ -485,7 +510,7 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(s.apexStudioVideoComposeError),
-          backgroundColor: const Color(0xFF1A1A1A),
+          backgroundColor: _isDark ? const Color(0xFF1A1A1A) : _colors.surfaceContainerHigh,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -513,7 +538,7 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AppStrings(_lang).apexStudioVideoMissingError),
-          backgroundColor: const Color(0xFF1A1A1A),
+          backgroundColor: _isDark ? const Color(0xFF1A1A1A) : _colors.surfaceContainerHigh,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -531,9 +556,11 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(_lang);
+    final isDark = _isDark;
+    final colors = _colors;
     if (!_loaded) {
       return Scaffold(
-        backgroundColor: const Color(0xFF050505),
+        backgroundColor: isDark ? const Color(0xFF050505) : colors.background,
         appBar: _buildAppBar(s),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -541,16 +568,18 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
 
     final viewBottom = MediaQuery.of(context).viewPadding.bottom;
     return Scaffold(
-      backgroundColor: const Color(0xFF050505),
+      backgroundColor: isDark ? const Color(0xFF050505) : colors.background,
       appBar: _buildAppBar(s),
       // Footer anchored in bottomNavigationBar so o Scaffold posiciona
       // corretamente e viewPadding.bottom garante clearance real sobre a barra
       // do Android independente de qual ancestral consumiu MediaQuery.padding.
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF050505),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF050505) : colors.background,
           border: Border(
-            top: BorderSide(color: Color(0xFF1A1A1A), width: 1),
+            top: BorderSide(
+                color: isDark ? const Color(0xFF1A1A1A) : colors.divider,
+                width: 1),
           ),
         ),
         padding: EdgeInsets.fromLTRB(16, 12, 16, viewBottom + 16),
@@ -584,8 +613,11 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.apexGreen,
                   foregroundColor: Colors.black,
-                  disabledBackgroundColor: const Color(0xFF1A1A1A),
-                  disabledForegroundColor: const Color(0xFF444444),
+                  disabledBackgroundColor: isDark
+                      ? const Color(0xFF1A1A1A)
+                      : colors.surfaceContainerHigh,
+                  disabledForegroundColor:
+                      isDark ? const Color(0xFF444444) : colors.disabled,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
@@ -596,8 +628,8 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
               const SizedBox(height: 8),
               Text(
                 s.apexStudioNoMediaHint,
-                style: const TextStyle(
-                  color: Color(0xFF555555),
+                style: TextStyle(
+                  color: isDark ? const Color(0xFF555555) : colors.textSecondary,
                   fontSize: 12,
                 ),
                 textAlign: TextAlign.center,
@@ -607,8 +639,8 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
               const SizedBox(height: 8),
               Text(
                 s.apexStudioComposingVideoMessage,
-                style: const TextStyle(
-                  color: Color(0xFF555555),
+                style: TextStyle(
+                  color: isDark ? const Color(0xFF555555) : colors.textSecondary,
                   fontSize: 12,
                 ),
                 textAlign: TextAlign.center,
@@ -622,6 +654,8 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
   }
 
   Widget _buildScrollableBody(AppStrings s) {
+    final isDark = _isDark;
+    final colors = _colors;
     return SingleChildScrollView(
         physics: const ClampingScrollPhysics(),
         child: Column(
@@ -662,8 +696,8 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(
                 s.apexStudioMediaSection.toUpperCase(),
-                style: const TextStyle(
-                  color: Color(0xFF555555),
+                style: TextStyle(
+                  color: isDark ? const Color(0xFF555555) : colors.textSecondary,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.2,
@@ -679,8 +713,8 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(
                 s.socialStudioTemplate.toUpperCase(),
-                style: const TextStyle(
-                  color: Color(0xFF555555),
+                style: TextStyle(
+                  color: isDark ? const Color(0xFF555555) : colors.textSecondary,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.2,
@@ -700,8 +734,8 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(
                 s.apexStudioSessionNameSection.toUpperCase(),
-                style: const TextStyle(
-                  color: Color(0xFF555555),
+                style: TextStyle(
+                  color: isDark ? const Color(0xFF555555) : colors.textSecondary,
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.2,
@@ -715,25 +749,28 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
                 controller: _gameNameController,
                 onChanged: _onGameNameChanged,
                 maxLength: 40,
-                style: const TextStyle(
-                    color: Colors.white, fontSize: 14),
+                style: TextStyle(
+                    color: isDark ? Colors.white : colors.textPrimary,
+                    fontSize: 14),
                 decoration: InputDecoration(
                   hintText: s.apexStudioSessionNameHint,
-                  hintStyle: const TextStyle(
-                      color: Color(0xFF555555), fontSize: 14),
-                  counterStyle: const TextStyle(
-                      color: Color(0xFF555555), fontSize: 11),
+                  hintStyle: TextStyle(
+                      color: isDark ? const Color(0xFF555555) : colors.textSecondary,
+                      fontSize: 14),
+                  counterStyle: TextStyle(
+                      color: isDark ? const Color(0xFF555555) : colors.textSecondary,
+                      fontSize: 11),
                   filled: true,
-                  fillColor: const Color(0xFF111111),
+                  fillColor: isDark ? const Color(0xFF111111) : colors.cardSurface,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide:
-                        const BorderSide(color: Color(0xFF2A2A2A)),
+                    borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF2A2A2A) : colors.divider),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide:
-                        const BorderSide(color: Color(0xFF2A2A2A)),
+                    borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF2A2A2A) : colors.divider),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -754,25 +791,28 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
                 onChanged: (v) =>
                     setState(() => _card = _card.copyWith(caption: v)),
                 maxLength: 120,
-                style: const TextStyle(
-                    color: Colors.white, fontSize: 14),
+                style: TextStyle(
+                    color: isDark ? Colors.white : colors.textPrimary,
+                    fontSize: 14),
                 decoration: InputDecoration(
                   hintText: s.socialStudioCaptionHint,
-                  hintStyle: const TextStyle(
-                      color: Color(0xFF555555), fontSize: 14),
-                  counterStyle: const TextStyle(
-                      color: Color(0xFF555555), fontSize: 11),
+                  hintStyle: TextStyle(
+                      color: isDark ? const Color(0xFF555555) : colors.textSecondary,
+                      fontSize: 14),
+                  counterStyle: TextStyle(
+                      color: isDark ? const Color(0xFF555555) : colors.textSecondary,
+                      fontSize: 11),
                   filled: true,
-                  fillColor: const Color(0xFF111111),
+                  fillColor: isDark ? const Color(0xFF111111) : colors.cardSurface,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide:
-                        const BorderSide(color: Color(0xFF2A2A2A)),
+                    borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF2A2A2A) : colors.divider),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
-                    borderSide:
-                        const BorderSide(color: Color(0xFF2A2A2A)),
+                    borderSide: BorderSide(
+                        color: isDark ? const Color(0xFF2A2A2A) : colors.divider),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
@@ -791,6 +831,14 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
   }
 
   Widget _buildAddMediaButton(AppStrings s) {
+    final isDark = _isDark;
+    final colors = _colors;
+    // Icon + label render as foreground on this card's own surface — in
+    // Light that surface is near-white, and apexGreen only clears 2.28:1
+    // there (fails both the 3:1 icon bar and the 4.5:1 text bar), so both
+    // use greenOnContainerLight in Light. Dark is byte-identical to the
+    // original AppColors.apexGreen. The border stays the fixed brand hex in
+    // both themes (accent border, not a text/icon foreground).
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: GestureDetector(
@@ -798,7 +846,7 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
         child: Container(
           height: 88,
           decoration: BoxDecoration(
-            color: const Color(0xFF0D0D0D),
+            color: isDark ? const Color(0xFF0D0D0D) : colors.cardSurface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: AppColors.apexGreen.withValues(alpha: 0.25),
@@ -810,14 +858,14 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
             children: [
               Icon(
                 Icons.add_photo_alternate_outlined,
-                color: AppColors.apexGreen,
+                color: isDark ? AppColors.apexGreen : colors.greenOnContainerLight,
                 size: 32,
               ),
               const SizedBox(height: 6),
               Text(
                 s.apexStudioAddMedia,
                 style: TextStyle(
-                  color: AppColors.apexGreen,
+                  color: isDark ? AppColors.apexGreen : colors.greenOnContainerLight,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -825,8 +873,8 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
               const SizedBox(height: 2),
               Text(
                 s.apexStudioAddMediaSubtitle,
-                style: const TextStyle(
-                  color: Color(0xFF444444),
+                style: TextStyle(
+                  color: isDark ? const Color(0xFF444444) : colors.textSecondary,
                   fontSize: 11,
                 ),
               ),
@@ -838,10 +886,18 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
   }
 
   Widget _buildMediaPreview(AppStrings s) {
+    final isDark = _isDark;
+    final colors = _colors;
     final filename = _mediaPath!.split('/').last.split('\\').last;
     final badgeColor = _mediaIsVideo
         ? const Color(0xFF3B82F6)
         : AppColors.apexGreen;
+    // Foreground badge-label text on the badge's own pale (Light) tint —
+    // apexGreen/cyberBlue each migrate to their derived on-container tone
+    // (both fail 4.5:1 unmodified).
+    final badgeForegroundColor = isDark
+        ? badgeColor
+        : (_mediaIsVideo ? colors.blueOnContainerLight : colors.greenOnContainerLight);
     final badgeLabel = _mediaIsVideo ? 'VÍDEO' : 'FOTO';
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -850,13 +906,17 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
         children: [
           Container(
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF0F0F0F), Color(0xFF141414)],
-              ),
+              gradient: isDark
+                  ? const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF0F0F0F), Color(0xFF141414)],
+                    )
+                  : null,
+              color: isDark ? null : colors.cardSurface,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFF2A2A2A)),
+              border: Border.all(
+                  color: isDark ? const Color(0xFF2A2A2A) : colors.divider),
             ),
             child: Row(
               children: [
@@ -943,7 +1003,7 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
                             child: Text(
                               badgeLabel,
                               style: TextStyle(
-                                color: badgeColor,
+                                color: badgeForegroundColor,
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.8,
@@ -955,8 +1015,8 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
                       const SizedBox(height: 4),
                       Text(
                         filename,
-                        style: const TextStyle(
-                          color: Color(0xFF888888),
+                        style: TextStyle(
+                          color: isDark ? const Color(0xFF888888) : colors.textSecondary,
                           fontSize: 11,
                         ),
                         overflow: TextOverflow.ellipsis,
@@ -969,21 +1029,23 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
                 Container(
                   margin: const EdgeInsets.only(right: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1A1A1A),
+                    color: isDark ? const Color(0xFF1A1A1A) : colors.surfaceContainerHigh,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.swap_horiz_rounded,
-                            color: Color(0xFFA1A1AA), size: 20),
+                        icon: Icon(Icons.swap_horiz_rounded,
+                            color: isDark ? const Color(0xFFA1A1AA) : colors.textSecondary,
+                            size: 20),
                         onPressed: _pickMedia,
                         tooltip: s.apexStudioChangeMedia,
                       ),
                       IconButton(
-                        icon: const Icon(Icons.close_rounded,
-                            color: Color(0xFFA1A1AA), size: 20),
+                        icon: Icon(Icons.close_rounded,
+                            color: isDark ? const Color(0xFFA1A1AA) : colors.textSecondary,
+                            size: 20),
                         onPressed: _removeMedia,
                         tooltip: s.apexStudioRemoveMedia,
                       ),
@@ -1008,15 +1070,19 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
               child: OutlinedButton.icon(
                 key: const Key('apex_studio_share_original_clip_button'),
                 onPressed: _confirmAndShareOriginalClip,
-                icon: const Icon(
+                icon: Icon(
                   Icons.ios_share_rounded,
-                  color: Color(0xFF3B82F6),
+                  color: isDark
+                      ? const Color(0xFF3B82F6)
+                      : colors.blueOnContainerLight,
                   size: 16,
                 ),
                 label: Text(
                   s.apexStudioShareOriginalClipLabel,
-                  style: const TextStyle(
-                    color: Color(0xFF3B82F6),
+                  style: TextStyle(
+                    color: isDark
+                        ? const Color(0xFF3B82F6)
+                        : colors.blueOnContainerLight,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1040,6 +1106,8 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
   }
 
   Widget _buildFitChip(String label, BoxFit fit) {
+    final isDark = _isDark;
+    final colors = _colors;
     final selected = _imageFit == fit;
     return GestureDetector(
       onTap: () => setState(() => _imageFit = fit),
@@ -1049,18 +1117,23 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
         decoration: BoxDecoration(
           color: selected
               ? AppColors.apexGreen.withValues(alpha: 0.12)
-              : const Color(0xFF111111),
+              : (isDark ? const Color(0xFF111111) : colors.cardSurface),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: selected
                 ? AppColors.apexGreen.withValues(alpha: 0.40)
-                : const Color(0xFF2A2A2A),
+                : (isDark ? const Color(0xFF2A2A2A) : colors.divider),
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? AppColors.apexGreen : const Color(0xFFA1A1AA),
+            // Selected-state text is apexGreen on its own 12%-tint chip —
+            // migrated to greenOnContainerLight in Light (fails 4.5:1
+            // otherwise); Dark unchanged.
+            color: selected
+                ? (isDark ? AppColors.apexGreen : colors.greenOnContainerLight)
+                : (isDark ? const Color(0xFFA1A1AA) : colors.textSecondary),
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -1070,6 +1143,10 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
   }
 
   Widget _buildVideoThumbnail(AppStrings s) {
+    // Class B (Task 3 judgment call): this is the "no thumbnail yet" video
+    // placeholder — genuine media-content chrome, not app UI — kept dark in
+    // both themes, matching the fullscreen _VideoPreviewDialog and the
+    // grid-tile video placeholders in _ApexCapturesSheet. Not migrated.
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -1113,35 +1190,39 @@ class _ApexStudioScreenState extends State<ApexStudioScreen> {
     );
   }
 
-  AppBar _buildAppBar(AppStrings s) => AppBar(
-        backgroundColor: const Color(0xFF050505),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded,
-              color: Colors.white, size: 20),
-          onPressed: () => context.pop(),
-        ),
-        title: Column(
-          children: [
-            Text(
-              s.socialStudioTitle,
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 17),
+  AppBar _buildAppBar(AppStrings s) {
+    final isDark = _isDark;
+    final colors = _colors;
+    return AppBar(
+      backgroundColor: isDark ? const Color(0xFF050505) : colors.background,
+      leading: IconButton(
+        icon: Icon(Icons.arrow_back_ios_rounded,
+            color: isDark ? Colors.white : colors.textPrimary, size: 20),
+        onPressed: () => context.pop(),
+      ),
+      title: Column(
+        children: [
+          Text(
+            s.socialStudioTitle,
+            style: TextStyle(
+                color: isDark ? Colors.white : colors.textPrimary,
+                fontWeight: FontWeight.w700,
+                fontSize: 17),
+          ),
+          Text(
+            s.socialStudioSubtitle,
+            style: TextStyle(
+              color: isDark ? const Color(0xFF555555) : colors.textSecondary,
+              fontSize: 11,
+              fontWeight: FontWeight.w400,
             ),
-            Text(
-              s.socialStudioSubtitle,
-              style: const TextStyle(
-                color: Color(0xFF555555),
-                fontSize: 11,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-          ],
-        ),
-        centerTitle: true,
-        elevation: 0,
-      );
+          ),
+        ],
+      ),
+      centerTitle: true,
+      elevation: 0,
+    );
+  }
 }
 
 enum _MediaType { image, video, apexCapture }
@@ -1428,6 +1509,10 @@ class _ApexCapturesSheetState extends State<_ApexCapturesSheet> {
 
   int get _tms => DateTime.now().millisecondsSinceEpoch - widget.t0;
 
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  ApexThemeColors get _colors =>
+      Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
+
   @override
   void initState() {
     super.initState();
@@ -1448,26 +1533,28 @@ class _ApexCapturesSheetState extends State<_ApexCapturesSheet> {
 
   Future<void> _confirmDelete(CapturedScreenshot capture) async {
     final s = AppStrings(widget.lang);
+    final isDark = _isDark;
+    final colors = _colors;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: isDark ? const Color(0xFF1A1A1A) : colors.surfaceContainerHigh,
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text(
           capture.isVideo
               ? s.apexStudioDeleteVideoTitle
               : s.apexStudioDeleteCaptureTitle,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: isDark ? Colors.white : colors.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 17,
           ),
         ),
         content: Text(
           s.apexStudioDeleteDialogContent,
-          style: const TextStyle(
-            color: Color(0xFFA1A1AA),
+          style: TextStyle(
+            color: isDark ? const Color(0xFFA1A1AA) : colors.textSecondary,
             fontSize: 13,
             height: 1.5,
           ),
@@ -1477,15 +1564,19 @@ class _ApexCapturesSheetState extends State<_ApexCapturesSheet> {
             onPressed: () => Navigator.of(ctx).pop(false),
             child: Text(
               s.actionCancel,
-              style: const TextStyle(color: Color(0xFFA1A1AA)),
+              style: TextStyle(
+                  color: isDark ? const Color(0xFFA1A1AA) : colors.textSecondary),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             child: Text(
               s.apexStudioDeleteConfirm,
-              style: const TextStyle(
-                color: Color(0xFFF97316),
+              // Destructive confirm text — official energyOrange fails
+              // 4.5:1 as foreground on the Light dialog surface; migrated to
+              // orangeOnContainerLight. Dark unchanged.
+              style: TextStyle(
+                color: isDark ? const Color(0xFFF97316) : colors.orangeOnContainerLight,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -1503,7 +1594,7 @@ class _ApexCapturesSheetState extends State<_ApexCapturesSheet> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(s.apexStudioDeleteError),
-          backgroundColor: const Color(0xFF1A1A1A),
+          backgroundColor: isDark ? const Color(0xFF1A1A1A) : colors.surfaceContainerHigh,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -1518,6 +1609,8 @@ class _ApexCapturesSheetState extends State<_ApexCapturesSheet> {
   Widget build(BuildContext context) {
     final s = AppStrings(widget.lang);
     final captures = _captures;
+    final isDark = _isDark;
+    final colors = _colors;
     return SafeArea(
       top: false,
       child: Padding(
@@ -1531,7 +1624,7 @@ class _ApexCapturesSheetState extends State<_ApexCapturesSheet> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF333333),
+                  color: isDark ? const Color(0xFF333333) : colors.divider,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -1539,8 +1632,8 @@ class _ApexCapturesSheetState extends State<_ApexCapturesSheet> {
             const SizedBox(height: 16),
             Text(
               widget.title,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: isDark ? Colors.white : colors.textPrimary,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
               ),
@@ -1548,8 +1641,8 @@ class _ApexCapturesSheetState extends State<_ApexCapturesSheet> {
             const SizedBox(height: 2),
             Text(
               widget.subtitle,
-              style: const TextStyle(
-                color: Color(0xFF666666),
+              style: TextStyle(
+                color: isDark ? const Color(0xFF666666) : colors.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -1557,7 +1650,7 @@ class _ApexCapturesSheetState extends State<_ApexCapturesSheet> {
             if (_loading)
               _buildLoadingState()
             else if (captures.isEmpty)
-              _buildEmptyState()
+              _buildEmptyState(isDark, colors)
             else
               ConstrainedBox(
                 constraints: BoxConstraints(
@@ -1573,6 +1666,12 @@ class _ApexCapturesSheetState extends State<_ApexCapturesSheet> {
                     mainAxisSpacing: 8,
                   ),
                   itemCount: captures.length,
+                  // Class B (Task 3): every overlay drawn inside a grid tile
+                  // below (video placeholder, timestamp gradient+text,
+                  // "mais recente" badge, delete-button circle) renders
+                  // directly on top of arbitrary captured photo/video pixels
+                  // and must stay fixed/high-contrast regardless of theme —
+                  // not migrated.
                   itemBuilder: (_, i) {
                     final capture = captures[i];
                     return GestureDetector(
@@ -1709,22 +1808,22 @@ class _ApexCapturesSheetState extends State<_ApexCapturesSheet> {
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(bool isDark, ApexThemeColors colors) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.collections_outlined,
-            color: Color(0xFF444444),
+            color: isDark ? const Color(0xFF444444) : colors.textSecondary,
             size: 40,
           ),
           const SizedBox(height: 12),
           Text(
             widget.emptyMessage,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFF888888),
+            style: TextStyle(
+              color: isDark ? const Color(0xFF888888) : colors.textSecondary,
               fontSize: 13,
               height: 1.4,
             ),

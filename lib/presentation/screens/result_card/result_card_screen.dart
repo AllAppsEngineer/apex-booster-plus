@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
+import '../../../core/theme/apex_theme_colors.dart';
 import '../../../data/datasources/installed_apps_datasource.dart';
 import '../../../domain/entities/session_record.dart';
 import '../../widgets/apex_background.dart';
@@ -25,8 +26,11 @@ class ResultCardScreen extends StatelessWidget {
       builder: (context, _) {
         final s = AppStrings(languageNotifier.value);
         final record = session;
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return Scaffold(
-          backgroundColor: const Color(0xFF050505),
+          backgroundColor: isDark
+              ? const Color(0xFF050505)
+              : Theme.of(context).scaffoldBackgroundColor,
           body: ApexBackground(
             child: SafeArea(
               child: Column(
@@ -71,15 +75,18 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       child: Row(
         children: [
           GestureDetector(
             onTap: onBack,
-            child: const Icon(
+            child: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: AppColors.white,
+              color: isDark ? AppColors.white : colors.textPrimary,
               size: 20,
             ),
           ),
@@ -87,8 +94,8 @@ class _Header extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
-                color: AppColors.white,
+              style: TextStyle(
+                color: isDark ? AppColors.white : colors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.2,
@@ -112,6 +119,9 @@ class _ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -121,14 +131,16 @@ class _ErrorState extends StatelessWidget {
             Icon(
               Icons.search_off_rounded,
               size: 48,
-              color: AppColors.textGray.withValues(alpha: 0.6),
+              color: isDark
+                  ? AppColors.textGray.withValues(alpha: 0.6)
+                  : colors.textSecondary.withValues(alpha: 0.6),
             ),
             const SizedBox(height: 20),
             Text(
               s.resultCardErrorTitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppColors.white,
+              style: TextStyle(
+                color: isDark ? AppColors.white : colors.textPrimary,
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
               ),
@@ -137,7 +149,10 @@ class _ErrorState extends StatelessWidget {
             Text(
               s.resultCardErrorDesc,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textGray, fontSize: 13),
+              style: TextStyle(
+                color: isDark ? AppColors.textGray : colors.textSecondary,
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: 24),
             OutlinedButton(

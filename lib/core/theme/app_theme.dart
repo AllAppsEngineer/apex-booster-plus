@@ -82,8 +82,14 @@ abstract final class AppTheme {
         ),
         bodyLarge: TextStyle(color: ApexThemeColors.light.textPrimary),
         bodyMedium: TextStyle(color: ApexThemeColors.light.textSecondary),
-        labelLarge: const TextStyle(
-          color: AppColors.apexGreen,
+        // Task 6 full-repo re-sweep: this file wasn't touched by Tasks 0-5.
+        // Raw apexGreen here is only 2.28:1 vs white (fails both the 3:1
+        // large-text bar this bold labelLarge style qualifies for, and
+        // 4.5:1 normal-text) — same Class-C gap as every other
+        // apexGreen-as-foreground call site on this branch. Swapped to the
+        // derived on-container tone; Dark keeps raw apexGreen unchanged.
+        labelLarge: TextStyle(
+          color: ApexThemeColors.light.greenOnContainerLight,
           fontWeight: FontWeight.bold,
           letterSpacing: 1.2,
         ),

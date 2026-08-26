@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
+import '../../../core/theme/apex_theme_colors.dart';
 
 /// AUDIO-FALLBACK-UX-U1.1: explains that a recording ended without internal
 /// audio because the source itself delivered silence or was unavailable, and
@@ -11,9 +12,12 @@ Future<void> showAudioFallbackNoticeSheet(
   AppLanguage lang, {
   required VoidCallback onOpenStudio,
 }) async {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  final colors =
+      Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
   final openStudio = await showModalBottomSheet<bool>(
     context: context,
-    backgroundColor: const Color(0xFF111111),
+    backgroundColor: isDark ? const Color(0xFF111111) : colors.surfaceContainerHigh,
     useSafeArea: true,
     isDismissible: true,
     shape: const RoundedRectangleBorder(
@@ -33,6 +37,9 @@ class _AudioFallbackNoticeContent extends StatelessWidget {
     final s = AppStrings(lang);
     final navBottom = MediaQuery.of(context).viewPadding.bottom;
     final bottomGap = (navBottom > 0 ? navBottom : 48.0) + 32.0;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
@@ -46,7 +53,7 @@ class _AudioFallbackNoticeContent extends StatelessWidget {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF3A3A3A),
+                  color: isDark ? const Color(0xFF3A3A3A) : colors.divider,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -54,8 +61,8 @@ class _AudioFallbackNoticeContent extends StatelessWidget {
             const SizedBox(height: 20),
             Text(
               s.audioFallbackNoticeTitle,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: isDark ? Colors.white : colors.textPrimary,
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
               ),
@@ -63,7 +70,10 @@ class _AudioFallbackNoticeContent extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               s.audioFallbackNoticeBody,
-              style: const TextStyle(color: Color(0xFFA1A1AA), fontSize: 14, height: 1.4),
+              style: TextStyle(
+                  color: isDark ? const Color(0xFFA1A1AA) : colors.textSecondary,
+                  fontSize: 14,
+                  height: 1.4),
             ),
             const SizedBox(height: 24),
             Row(
@@ -72,8 +82,10 @@ class _AudioFallbackNoticeContent extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(false),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFA1A1AA),
-                      side: const BorderSide(color: Color(0xFF2A2A2A)),
+                      foregroundColor:
+                          isDark ? const Color(0xFFA1A1AA) : colors.textSecondary,
+                      side: BorderSide(
+                          color: isDark ? const Color(0xFF2A2A2A) : colors.divider),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                     ),
                     child: Text(s.audioFallbackNoticeDismiss),

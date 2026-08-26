@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:apex_booster_plus/core/constants/app_colors.dart';
 import 'package:apex_booster_plus/core/i18n/app_language.dart';
 import 'package:apex_booster_plus/core/i18n/app_strings.dart';
+import 'package:apex_booster_plus/core/theme/apex_theme_colors.dart';
 import 'package:apex_booster_plus/data/repositories/shared_preferences_game_library_repository.dart';
 import 'package:apex_booster_plus/data/repositories/shared_preferences_session_repository.dart';
 import 'package:apex_booster_plus/data/services/device_metrics_service_impl.dart';
@@ -305,9 +306,14 @@ class _PrepararTabState extends State<PrepararTab> {
 
   void _openGameSelector() {
     final s = AppStrings(languageNotifier.value);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).extension<ApexThemeColors>() ??
+        (isDark ? ApexThemeColors.dark : ApexThemeColors.light);
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF111111),
+      // Dark preserva o hex original (regressão zero); Light usa surface do
+      // tema em vez do modal sempre-escuro.
+      backgroundColor: isDark ? const Color(0xFF111111) : colors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -401,13 +407,16 @@ class _PrepararHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).extension<ApexThemeColors>() ??
+        (isDark ? ApexThemeColors.dark : ApexThemeColors.light);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           s.prepTitle,
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: AppColors.white,
+                color: colors.textPrimary,
                 fontWeight: FontWeight.bold,
                 height: 1.2,
               ),
@@ -419,7 +428,7 @@ class _PrepararHeader extends StatelessWidget {
         Text(
           s.prepSubtitle,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: AppColors.textGray,
+                color: colors.textSecondary,
               ),
         ).animate().fadeIn(delay: 100.ms, duration: 500.ms),
       ],
@@ -436,14 +445,17 @@ class _EmptyLibraryState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).extension<ApexThemeColors>() ??
+        (isDark ? ApexThemeColors.dark : ApexThemeColors.light);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
       decoration: BoxDecoration(
-        color: AppColors.white.withValues(alpha: 0.03),
+        color: colors.textPrimary.withValues(alpha: 0.03),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.white.withValues(alpha: 0.08),
+          color: colors.textPrimary.withValues(alpha: 0.08),
         ),
       ),
       child: Column(
@@ -451,13 +463,15 @@ class _EmptyLibraryState extends StatelessWidget {
           Icon(
             Icons.videogame_asset_off_rounded,
             size: 48,
-            color: AppColors.textGray.withValues(alpha: 0.5),
+            // Dark preserva 0.5 (regressão zero); Light sobe para 0.65 —
+            // mínimo de 3:1 exigido para controles/ícones importantes.
+            color: colors.textSecondary.withValues(alpha: isDark ? 0.5 : 0.65),
           ),
           const SizedBox(height: 16),
           Text(
             s.prepEmptyTitle,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: AppColors.white,
+                  color: colors.textPrimary,
                   fontWeight: FontWeight.bold,
                 ),
             textAlign: TextAlign.center,
@@ -466,7 +480,7 @@ class _EmptyLibraryState extends StatelessWidget {
           Text(
             s.prepEmptyDesc,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textGray,
+                  color: colors.textSecondary,
                   fontSize: 13,
                 ),
             textAlign: TextAlign.center,
@@ -495,23 +509,45 @@ class _SelectedGameCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gfxProfile = GfxProfile.fromLabel(game.localProfileName);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).extension<ApexThemeColors>() ??
+        (isDark ? ApexThemeColors.dark : ApexThemeColors.light);
+    // Dark preserva o gradiente translúcido original (regressão zero). Light
+    // usa cardSurface sólido — mesmo padrão de ApexCardDecoration.surface().
+    final cardDecoration = isDark
+        ? BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.apexGreen.withValues(alpha: 0.12),
+                AppColors.white.withValues(alpha: 0.04),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.apexGreen.withValues(alpha: 0.30),
+              width: 1,
+            ),
+          )
+        : BoxDecoration(
+            color: colors.cardSurface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.apexGreen.withValues(alpha: 0.30),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: colors.divider.withValues(alpha: 0.6),
+                blurRadius: 6,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          );
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.apexGreen.withValues(alpha: 0.12),
-            AppColors.white.withValues(alpha: 0.04),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.apexGreen.withValues(alpha: 0.30),
-          width: 1,
-        ),
-      ),
+      decoration: cardDecoration,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -572,7 +608,7 @@ class _SelectedGameCard extends StatelessWidget {
                     Text(
                       game.name,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: AppColors.white,
+                            color: colors.textPrimary,
                             fontWeight: FontWeight.bold,
                           ),
                       maxLines: 1,
@@ -658,24 +694,46 @@ class _PrepScanCard extends StatelessWidget {
     final scoreColor = _isReady ? AppColors.apexGreen : AppColors.energyOrange;
     final scoreLabel =
         _isReady ? s.prepScanStatusReady : s.prepScanStatusIncomplete;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).extension<ApexThemeColors>() ??
+        (isDark ? ApexThemeColors.dark : ApexThemeColors.light);
+    // Dark preserva o gradiente translúcido original (regressão zero). Light
+    // usa cardSurface sólido — mesmo padrão de ApexCardDecoration.surface().
+    final cardDecoration = isDark
+        ? BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.cyberBlue.withValues(alpha: 0.10),
+                AppColors.white.withValues(alpha: 0.03),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.cyberBlue.withValues(alpha: 0.22),
+              width: 1,
+            ),
+          )
+        : BoxDecoration(
+            color: colors.cardSurface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.cyberBlue.withValues(alpha: 0.22),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: colors.divider.withValues(alpha: 0.6),
+                blurRadius: 6,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          );
 
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.cyberBlue.withValues(alpha: 0.10),
-            AppColors.white.withValues(alpha: 0.03),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.cyberBlue.withValues(alpha: 0.22),
-          width: 1,
-        ),
-      ),
+      decoration: cardDecoration,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -715,8 +773,11 @@ class _PrepScanCard extends StatelessWidget {
                     ),
                     Text(
                       s.prepScanSubtitle,
+                      // Dark preserva 0.70 (regressão zero); Light sobe para
+                      // 0.85 — 0.70 rendia só ~3.6:1 sobre cardSurface.
                       style: TextStyle(
-                        color: AppColors.textGray.withValues(alpha: 0.70),
+                        color: colors.textSecondary
+                            .withValues(alpha: isDark ? 0.70 : 0.85),
                         fontSize: 10,
                       ),
                     ),
@@ -746,10 +807,10 @@ class _PrepScanCard extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           ...checks.map((c) => _ScanCheckRow(check: c)),
-          ..._buildSuggestions(context),
+          ..._buildSuggestions(context, colors),
           const SizedBox(height: 10),
           Divider(
-            color: AppColors.white.withValues(alpha: 0.08),
+            color: colors.textPrimary.withValues(alpha: 0.08),
             thickness: 1,
             height: 1,
           ),
@@ -761,7 +822,7 @@ class _PrepScanCard extends StatelessWidget {
         .slideY(begin: 0.04, end: 0, duration: 400.ms);
   }
 
-  List<Widget> _buildSuggestions(BuildContext context) {
+  List<Widget> _buildSuggestions(BuildContext context, ApexThemeColors colors) {
     final profile = GfxProfile.fromLabel(game.localProfileName);
     final recs = buildGfxRecommendations(profile, metrics, focusGranted, s);
     if (recs.isEmpty) return const [];
@@ -769,7 +830,7 @@ class _PrepScanCard extends StatelessWidget {
     return [
       const SizedBox(height: 10),
       Divider(
-        color: AppColors.white.withValues(alpha: 0.08),
+        color: colors.textPrimary.withValues(alpha: 0.08),
         thickness: 1,
         height: 1,
       ),
@@ -796,6 +857,9 @@ class _RecommendationRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).extension<ApexThemeColors>() ??
+        (isDark ? ApexThemeColors.dark : ApexThemeColors.light);
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
@@ -811,7 +875,7 @@ class _RecommendationRow extends StatelessWidget {
             child: Text(
               text,
               style: TextStyle(
-                color: AppColors.textGray.withValues(alpha: 0.85),
+                color: colors.textSecondary.withValues(alpha: 0.85),
                 fontSize: 11,
               ),
             ),
@@ -848,6 +912,9 @@ class _ScanCheckRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = _color;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).extension<ApexThemeColors>() ??
+        (isDark ? ApexThemeColors.dark : ApexThemeColors.light);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -861,7 +928,7 @@ class _ScanCheckRow extends StatelessWidget {
                 Text(
                   check.label,
                   style: TextStyle(
-                    color: AppColors.white.withValues(alpha: 0.9),
+                    color: colors.textPrimary.withValues(alpha: 0.9),
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -869,7 +936,7 @@ class _ScanCheckRow extends StatelessWidget {
                 Text(
                   check.message,
                   style: TextStyle(
-                    color: AppColors.textGray.withValues(alpha: 0.85),
+                    color: colors.textSecondary.withValues(alpha: 0.85),
                     fontSize: 11,
                   ),
                 ),
@@ -915,23 +982,45 @@ class _DeviceSnapshotCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).extension<ApexThemeColors>() ??
+        (isDark ? ApexThemeColors.dark : ApexThemeColors.light);
+    // Dark preserva o gradiente translúcido original (regressão zero). Light
+    // usa cardSurface sólido — mesmo padrão de ApexCardDecoration.surface().
+    final cardDecoration = isDark
+        ? BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.energyOrange.withValues(alpha: 0.10),
+                AppColors.white.withValues(alpha: 0.03),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.energyOrange.withValues(alpha: 0.25),
+              width: 1,
+            ),
+          )
+        : BoxDecoration(
+            color: colors.cardSurface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.energyOrange.withValues(alpha: 0.25),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: colors.divider.withValues(alpha: 0.6),
+                blurRadius: 6,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          );
     return Container(
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.energyOrange.withValues(alpha: 0.10),
-            AppColors.white.withValues(alpha: 0.03),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.energyOrange.withValues(alpha: 0.25),
-          width: 1,
-        ),
-      ),
+      decoration: cardDecoration,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -970,8 +1059,11 @@ class _DeviceSnapshotCard extends StatelessWidget {
                     ),
                     Text(
                       s.snapshotLocalReading,
+                      // Dark preserva 0.70 (regressão zero); Light sobe para
+                      // 0.85 — 0.70 rendia só ~3.6:1 sobre cardSurface.
                       style: TextStyle(
-                        color: AppColors.textGray.withValues(alpha: 0.70),
+                        color: colors.textSecondary
+                            .withValues(alpha: isDark ? 0.70 : 0.85),
                         fontSize: 10,
                       ),
                     ),
@@ -995,32 +1087,32 @@ class _DeviceSnapshotCard extends StatelessWidget {
             _SnapshotRow(
               label: s.snapshotRamAvail,
               value: _formatMemoryMb(metrics?.availableMemoryMb, s),
-              valueColor: _availableMemoryColor(metrics),
+              valueColor: _availableMemoryColor(metrics, colors),
             ),
             _SnapshotRow(
               label: s.snapshotRamTotal,
               value: _formatMemoryMb(metrics?.totalMemoryMb, s),
-              valueColor: AppColors.white.withValues(alpha: 0.85),
+              valueColor: colors.textPrimary.withValues(alpha: 0.85),
             ),
             _SnapshotRow(
               label: s.snapshotRamState,
               value: _memoryStateLabel(metrics, s),
-              valueColor: _memoryStateColor(metrics),
+              valueColor: _memoryStateColor(metrics, colors),
             ),
             _SnapshotRow(
               label: s.snapshotLatency,
               value: _latencyLabel(metrics, s),
-              valueColor: _latencyColor(metrics),
+              valueColor: _latencyColor(metrics, colors),
             ),
             _SnapshotRow(
               label: s.snapshotFocusMode,
               value: _focusLabel(focusGranted, s),
-              valueColor: _focusColor(focusGranted),
+              valueColor: _focusColor(focusGranted, colors),
             ),
           ],
           const SizedBox(height: 10),
           Divider(
-            color: AppColors.white.withValues(alpha: 0.08),
+            color: colors.textPrimary.withValues(alpha: 0.08),
             thickness: 1,
             height: 1,
           ),
@@ -1039,8 +1131,8 @@ class _DeviceSnapshotCard extends StatelessWidget {
     return '${mb.round()} MB';
   }
 
-  static Color _availableMemoryColor(DeviceMetrics? m) {
-    if (m == null) return AppColors.textGray;
+  static Color _availableMemoryColor(DeviceMetrics? m, ApexThemeColors colors) {
+    if (m == null) return colors.textSecondary;
     return m.isLowMemory ? AppColors.energyOrange : AppColors.apexGreen;
   }
 
@@ -1049,8 +1141,8 @@ class _DeviceSnapshotCard extends StatelessWidget {
     return m.isLowMemory ? s.snapshotMemoryCritical : s.snapshotMemoryNormal;
   }
 
-  static Color _memoryStateColor(DeviceMetrics? m) {
-    if (m == null) return AppColors.textGray;
+  static Color _memoryStateColor(DeviceMetrics? m, ApexThemeColors colors) {
+    if (m == null) return colors.textSecondary;
     return m.isLowMemory ? AppColors.energyOrange : AppColors.apexGreen;
   }
 
@@ -1065,16 +1157,16 @@ class _DeviceSnapshotCard extends StatelessWidget {
     };
   }
 
-  static Color _latencyColor(DeviceMetrics? m) {
-    if (m == null) return AppColors.textGray;
+  static Color _latencyColor(DeviceMetrics? m, ApexThemeColors colors) {
+    if (m == null) return colors.textSecondary;
     return switch (m.latencyStatus) {
       LatencyStatus.success =>
         (m.latencyMs != null && m.latencyMs! < 100)
             ? AppColors.apexGreen
             : AppColors.energyOrange,
       LatencyStatus.timeout   => AppColors.energyOrange,
-      LatencyStatus.noNetwork => AppColors.textGray,
-      LatencyStatus.error     => AppColors.textGray,
+      LatencyStatus.noNetwork => colors.textSecondary,
+      LatencyStatus.error     => colors.textSecondary,
     };
   }
 
@@ -1083,8 +1175,8 @@ class _DeviceSnapshotCard extends StatelessWidget {
     return granted ? s.snapshotFocusAvailable : s.snapshotFocusPermissionRequired;
   }
 
-  static Color _focusColor(bool? granted) {
-    if (granted == null) return AppColors.textGray;
+  static Color _focusColor(bool? granted, ApexThemeColors colors) {
+    if (granted == null) return colors.textSecondary;
     return granted ? AppColors.apexGreen : AppColors.energyOrange;
   }
 }
@@ -1102,6 +1194,9 @@ class _SnapshotRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).extension<ApexThemeColors>() ??
+        (isDark ? ApexThemeColors.dark : ApexThemeColors.light);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
@@ -1110,7 +1205,7 @@ class _SnapshotRow extends StatelessWidget {
             child: Text(
               label,
               style: TextStyle(
-                color: AppColors.white.withValues(alpha: 0.82),
+                color: colors.textPrimary.withValues(alpha: 0.82),
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -1148,6 +1243,9 @@ class _PrepararCTA extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = game != null;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).extension<ApexThemeColors>() ??
+        (isDark ? ApexThemeColors.dark : ApexThemeColors.light);
     return SizedBox(
       key: const Key('prepararCTAButton'),
       width: double.infinity,
@@ -1155,9 +1253,18 @@ class _PrepararCTA extends StatelessWidget {
         onPressed: enabled ? onContinue : null,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.apexGreen,
+          // AppColors.background (não colors.background): o texto precisa
+          // ficar escuro sobre o botão verde vivo nos dois temas — trocar
+          // para o token viraria texto quase-branco no Light, ilegível
+          // sobre o mesmo verde (~2.3:1).
           foregroundColor: AppColors.background,
-          disabledBackgroundColor: AppColors.apexGreen.withValues(alpha: 0.2),
-          disabledForegroundColor: AppColors.textGray,
+          // Dark preserva o verde translúcido/textGray originais (regressão
+          // zero). Light usa um preenchimento neutro (divider) + texto no
+          // token disabled — verde a 20% de alpha ficava quase invisível
+          // sobre fundo claro ("CTA disabled pouco claro").
+          disabledBackgroundColor:
+              isDark ? AppColors.apexGreen.withValues(alpha: 0.2) : colors.divider,
+          disabledForegroundColor: isDark ? AppColors.textGray : colors.disabled,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
           ),
@@ -1198,6 +1305,9 @@ class _GameSelectorSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).extension<ApexThemeColors>() ??
+        (isDark ? ApexThemeColors.dark : ApexThemeColors.light);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -1206,7 +1316,7 @@ class _GameSelectorSheet extends StatelessWidget {
           width: 36,
           height: 4,
           decoration: BoxDecoration(
-            color: AppColors.white.withValues(alpha: 0.2),
+            color: colors.textPrimary.withValues(alpha: 0.2),
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -1218,7 +1328,7 @@ class _GameSelectorSheet extends StatelessWidget {
             child: Text(
               s.prepSelectGame,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppColors.white,
+                    color: colors.textPrimary,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
                   ),
@@ -1242,7 +1352,8 @@ class _GameSelectorSheet extends StatelessWidget {
                 title: Text(
                   g.name,
                   style: TextStyle(
-                    color: isSelected ? AppColors.apexGreen : AppColors.white,
+                    color:
+                        isSelected ? AppColors.apexGreen : colors.textPrimary,
                     fontWeight:
                         isSelected ? FontWeight.bold : FontWeight.normal,
                     fontSize: 14,

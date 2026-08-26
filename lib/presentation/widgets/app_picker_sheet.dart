@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:apex_booster_plus/core/constants/app_colors.dart';
 import 'package:apex_booster_plus/core/i18n/app_language.dart';
 import 'package:apex_booster_plus/core/i18n/app_strings.dart';
+import 'package:apex_booster_plus/core/theme/apex_theme_colors.dart';
 import 'package:apex_booster_plus/data/datasources/installed_apps_datasource.dart';
 import 'package:apex_booster_plus/domain/entities/installed_app.dart';
 import 'package:apex_booster_plus/presentation/widgets/app_icon_widget.dart';
@@ -122,20 +123,28 @@ class _AppPickerSheetState extends State<AppPickerSheet> {
       listenable: languageNotifier,
       builder: (context, _) {
         final s = AppStrings(languageNotifier.value);
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final colors = Theme.of(context).extension<ApexThemeColors>() ??
+            ApexThemeColors.dark;
         return Container(
-          decoration: const BoxDecoration(
-            color: Color(0xFF111318),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          decoration: BoxDecoration(
+            color: isDark ? const Color(0xFF111318) : colors.surfaceContainerHigh,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
           ),
           child: SafeArea(
             top: false,
             child: Column(
               children: [
-                _buildHandle(),
+                _buildHandle(context),
                 _buildHeader(context, s),
-                if (!_loading && !_failed && _allApps.isNotEmpty) _buildSearch(s),
-                if (!_loading && !_failed && _allApps.isNotEmpty) _buildFilterToggle(s),
-                Divider(height: 1, color: AppColors.white.withValues(alpha: 0.07)),
+                if (!_loading && !_failed && _allApps.isNotEmpty) _buildSearch(context, s),
+                if (!_loading && !_failed && _allApps.isNotEmpty) _buildFilterToggle(context, s),
+                Divider(
+                  height: 1,
+                  color: isDark
+                      ? AppColors.white.withValues(alpha: 0.07)
+                      : colors.divider,
+                ),
                 Expanded(child: _buildBody(context, s)),
               ],
             ),
@@ -145,14 +154,19 @@ class _AppPickerSheetState extends State<AppPickerSheet> {
     );
   }
 
-  Widget _buildHandle() {
+  Widget _buildHandle(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Padding(
       padding: const EdgeInsets.only(top: 12, bottom: 4),
       child: Container(
         width: 36,
         height: 4,
         decoration: BoxDecoration(
-          color: AppColors.textGray.withValues(alpha: 0.3),
+          color: isDark
+              ? AppColors.textGray.withValues(alpha: 0.3)
+              : colors.divider,
           borderRadius: BorderRadius.circular(2),
         ),
       ),
@@ -160,6 +174,9 @@ class _AppPickerSheetState extends State<AppPickerSheet> {
   }
 
   Widget _buildHeader(BuildContext context, AppStrings s) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
       child: Column(
@@ -176,7 +193,7 @@ class _AppPickerSheetState extends State<AppPickerSheet> {
               Text(
                 s.pickerTitle,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppColors.white,
+                      color: isDark ? AppColors.white : colors.textPrimary,
                       fontWeight: FontWeight.bold,
                     ),
               ),
@@ -186,7 +203,7 @@ class _AppPickerSheetState extends State<AppPickerSheet> {
           Text(
             s.pickerSubtitle,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textGray,
+                  color: isDark ? AppColors.textGray : colors.textSecondary,
                   fontSize: 11,
                   fontStyle: FontStyle.italic,
                 ),
@@ -197,26 +214,35 @@ class _AppPickerSheetState extends State<AppPickerSheet> {
     );
   }
 
-  Widget _buildSearch(AppStrings s) {
+  Widget _buildSearch(BuildContext context, AppStrings s) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
       child: TextField(
         controller: _searchController,
-        style: const TextStyle(color: AppColors.white, fontSize: 14),
+        style: TextStyle(
+          color: isDark ? AppColors.white : colors.textPrimary,
+          fontSize: 14,
+        ),
         cursorColor: AppColors.cyberBlue,
         decoration: InputDecoration(
           hintText: s.pickerSearchHint,
-          hintStyle: const TextStyle(color: AppColors.textGray, fontSize: 14),
-          prefixIcon: const Icon(
+          hintStyle: TextStyle(
+            color: isDark ? AppColors.textGray : colors.textSecondary,
+            fontSize: 14,
+          ),
+          prefixIcon: Icon(
             Icons.search_rounded,
-            color: AppColors.textGray,
+            color: isDark ? AppColors.textGray : colors.textSecondary,
             size: 18,
           ),
           suffixIcon: _hasText
               ? IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.clear_rounded,
-                    color: AppColors.textGray,
+                    color: isDark ? AppColors.textGray : colors.textSecondary,
                     size: 16,
                   ),
                   onPressed: _searchController.clear,
@@ -234,7 +260,9 @@ class _AppPickerSheetState extends State<AppPickerSheet> {
                 const BorderSide(color: AppColors.cyberBlue, width: 1.5),
           ),
           filled: true,
-          fillColor: AppColors.white.withValues(alpha: 0.05),
+          fillColor: isDark
+              ? AppColors.white.withValues(alpha: 0.05)
+              : colors.surfaceContainerLow,
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           isDense: true,
@@ -243,14 +271,23 @@ class _AppPickerSheetState extends State<AppPickerSheet> {
     );
   }
 
-  Widget _buildFilterToggle(AppStrings s) {
+  Widget _buildFilterToggle(BuildContext context, AppStrings s) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
+    // "Somente jogos" filter icon/label: apexGreen when active is a foreground
+    // hue directly on the sheet's own (soon-white) Light surface — qualifies
+    // for the derived tone per the binding rules. Inactive state uses the
+    // ordinary muted-text token (not a brand-color concern).
+    final activeColor = isDark ? AppColors.apexGreen : colors.greenOnContainerLight;
+    final inactiveColor = isDark ? AppColors.textGray : colors.textSecondary;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 16, 8),
       child: Row(
         children: [
           Icon(
             Icons.sports_esports_rounded,
-            color: _onlyGames ? AppColors.apexGreen : AppColors.textGray,
+            color: _onlyGames ? activeColor : inactiveColor,
             size: 16,
           ),
           const SizedBox(width: 8),
@@ -258,7 +295,7 @@ class _AppPickerSheetState extends State<AppPickerSheet> {
             child: Text(
               s.libraryToggleVerified,
               style: TextStyle(
-                color: _onlyGames ? AppColors.apexGreen : AppColors.textGray,
+                color: _onlyGames ? activeColor : inactiveColor,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
@@ -271,7 +308,7 @@ class _AppPickerSheetState extends State<AppPickerSheet> {
             activeTrackColor: AppColors.apexGreen.withValues(alpha: 0.3),
             materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             trackOutlineColor: WidgetStatePropertyAll(
-              AppColors.textGray.withValues(alpha: 0.3),
+              isDark ? AppColors.textGray.withValues(alpha: 0.3) : colors.divider,
             ),
           ),
         ],
@@ -301,13 +338,16 @@ class _AppPickerSheetState extends State<AppPickerSheet> {
       }
       return _EmptyAppsState(s: s, onManual: _useManual);
     }
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return ListView.separated(
       itemCount: _filtered.length,
       separatorBuilder: (_, __) => Divider(
         height: 1,
         indent: 20,
         endIndent: 20,
-        color: AppColors.white.withValues(alpha: 0.05),
+        color: isDark ? AppColors.white.withValues(alpha: 0.05) : colors.divider,
       ),
       itemBuilder: (_, index) {
         final app = _filtered[index];
@@ -327,6 +367,9 @@ class _AppPickerItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -341,8 +384,8 @@ class _AppPickerItem extends StatelessWidget {
                 children: [
                   Text(
                     app.appName,
-                    style: const TextStyle(
-                      color: AppColors.white,
+                    style: TextStyle(
+                      color: isDark ? AppColors.white : colors.textPrimary,
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
@@ -353,7 +396,9 @@ class _AppPickerItem extends StatelessWidget {
                   Text(
                     app.packageName,
                     style: TextStyle(
-                      color: AppColors.textGray.withValues(alpha: 0.7),
+                      color: isDark
+                          ? AppColors.textGray.withValues(alpha: 0.7)
+                          : colors.textSecondary,
                       fontSize: 11,
                     ),
                     maxLines: 1,
@@ -376,14 +421,21 @@ class _AppPickerItem extends StatelessWidget {
                 ),
                 child: Text(
                   AppStrings(languageNotifier.value).libraryBadgeVerified,
-                  style: const TextStyle(
-                    color: AppColors.apexGreen,
+                  style: TextStyle(
+                    // "Verificado" text directly on its own 15%-alpha apexGreen
+                    // tint — foreground use, qualifies for the derived tone.
+                    color: isDark
+                        ? AppColors.apexGreen
+                        : colors.greenOnContainerLight,
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 0.5,
                   ),
                 ),
               ),
+            // Decorative trailing chevron — kept Class A (fixed cyberBlue,
+            // both themes), matching the established chevron-exemption
+            // precedent from configuracoes_tab.dart/biblioteca_tab.dart.
             Icon(
               Icons.chevron_right_rounded,
               color: AppColors.cyberBlue.withValues(alpha: 0.5),
@@ -411,6 +463,9 @@ class _EmptySearchState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
       child: Column(
@@ -418,14 +473,16 @@ class _EmptySearchState extends StatelessWidget {
         children: [
           Icon(
             Icons.search_off_rounded,
-            color: AppColors.textGray.withValues(alpha: 0.4),
+            color: isDark
+                ? AppColors.textGray.withValues(alpha: 0.4)
+                : colors.textSecondary,
             size: 44,
           ),
           const SizedBox(height: 16),
           Text(
             s.pickerNoResults(query),
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.white,
+                  color: isDark ? AppColors.white : colors.textPrimary,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -435,7 +492,7 @@ class _EmptySearchState extends StatelessWidget {
           Text(
             s.pickerNoResultsHint,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textGray,
+                  color: isDark ? AppColors.textGray : colors.textSecondary,
                   fontSize: 12,
                 ),
             textAlign: TextAlign.center,
@@ -458,6 +515,9 @@ class _EmptyAppsState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
       child: Column(
@@ -465,14 +525,16 @@ class _EmptyAppsState extends StatelessWidget {
         children: [
           Icon(
             Icons.apps_rounded,
-            color: AppColors.textGray.withValues(alpha: 0.4),
+            color: isDark
+                ? AppColors.textGray.withValues(alpha: 0.4)
+                : colors.textSecondary,
             size: 44,
           ),
           const SizedBox(height: 16),
           Text(
             s.pickerNoApps,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.white,
+                  color: isDark ? AppColors.white : colors.textPrimary,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -482,7 +544,7 @@ class _EmptyAppsState extends StatelessWidget {
           Text(
             s.pickerNoAppsHint,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textGray,
+                  color: isDark ? AppColors.textGray : colors.textSecondary,
                   fontSize: 12,
                 ),
             textAlign: TextAlign.center,
@@ -510,6 +572,9 @@ class _PickerErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
       child: Column(
@@ -517,14 +582,16 @@ class _PickerErrorState extends StatelessWidget {
         children: [
           Icon(
             Icons.error_outline_rounded,
-            color: AppColors.textGray.withValues(alpha: 0.4),
+            color: isDark
+                ? AppColors.textGray.withValues(alpha: 0.4)
+                : colors.textSecondary,
             size: 44,
           ),
           const SizedBox(height: 16),
           Text(
             s.pickerLoadError,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textGray,
+                  color: isDark ? AppColors.textGray : colors.textSecondary,
                   fontSize: 13,
                 ),
             textAlign: TextAlign.center,
@@ -568,6 +635,9 @@ class _NoGamesState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
       child: Column(
@@ -575,14 +645,16 @@ class _NoGamesState extends StatelessWidget {
         children: [
           Icon(
             Icons.sports_esports_rounded,
-            color: AppColors.textGray.withValues(alpha: 0.4),
+            color: isDark
+                ? AppColors.textGray.withValues(alpha: 0.4)
+                : colors.textSecondary,
             size: 44,
           ),
           const SizedBox(height: 16),
           Text(
             s.pickerNoGames,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.white,
+                  color: isDark ? AppColors.white : colors.textPrimary,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -592,7 +664,7 @@ class _NoGamesState extends StatelessWidget {
           Text(
             s.pickerNoGamesHint,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppColors.textGray,
+                  color: isDark ? AppColors.textGray : colors.textSecondary,
                   fontSize: 12,
                 ),
             textAlign: TextAlign.center,
@@ -615,15 +687,20 @@ class _ManualButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return SizedBox(
       width: double.infinity,
       height: 44,
       child: OutlinedButton(
         onPressed: onManual,
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.textGray,
+          foregroundColor: isDark ? AppColors.textGray : colors.textSecondary,
           side: BorderSide(
-            color: AppColors.textGray.withValues(alpha: 0.3),
+            color: isDark
+                ? AppColors.textGray.withValues(alpha: 0.3)
+                : colors.divider,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),

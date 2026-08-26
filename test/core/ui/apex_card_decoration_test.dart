@@ -49,4 +49,34 @@ void main() {
       expect(border.top.color, ApexThemeColors.light.border);
     },
   );
+
+  testWidgets('Dark elevated() shadow unchanged (regression)', (tester) async {
+    late BuildContext capturedContext;
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.dark,
+      home: Builder(builder: (context) { capturedContext = context; return const SizedBox(); }),
+    ));
+    final deco = ApexCardDecoration.elevated(context: capturedContext);
+    final shadows = deco.boxShadow!;
+    expect(shadows[0].color, Colors.black.withValues(alpha: 0.65));
+    expect(shadows[0].blurRadius, 24);
+    expect(shadows[1].color, Colors.black.withValues(alpha: 0.28));
+  });
+
+  testWidgets('Light elevated() shadow is short and low-opacity', (tester) async {
+    late BuildContext capturedContext;
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light,
+      home: Builder(builder: (context) { capturedContext = context; return const SizedBox(); }),
+    ));
+    final deco = ApexCardDecoration.elevated(context: capturedContext);
+    final shadows = deco.boxShadow!;
+    expect(shadows[0].blurRadius, lessThan(24));
+    expect(shadows[0].color.a, lessThan(Colors.black.withValues(alpha: 0.65).a));
+  });
+
+  testWidgets('elevated() with no context falls back to Dark shadow (back-compat)', (tester) async {
+    final deco = ApexCardDecoration.elevated();
+    expect(deco.boxShadow![0].color, Colors.black.withValues(alpha: 0.65));
+  });
 }

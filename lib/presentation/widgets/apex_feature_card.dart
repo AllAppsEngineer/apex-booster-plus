@@ -28,7 +28,10 @@ class ApexFeatureCard extends StatelessWidget {
     final apexColors =
         Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Container(
-          decoration: ApexCardDecoration.elevated(accentGlow: accentColor),
+          decoration: ApexCardDecoration.elevated(
+            context: context,
+            accentGlow: accentColor,
+          ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: Material(

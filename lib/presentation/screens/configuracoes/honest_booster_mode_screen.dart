@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:apex_booster_plus/core/constants/app_colors.dart';
 import 'package:apex_booster_plus/core/i18n/app_language.dart';
 import 'package:apex_booster_plus/core/i18n/app_strings.dart';
+import 'package:apex_booster_plus/core/theme/apex_theme_colors.dart';
 import 'package:apex_booster_plus/presentation/widgets/apex_background.dart';
 
 class HonestBoosterModeScreen extends StatelessWidget {
@@ -15,8 +16,11 @@ class HonestBoosterModeScreen extends StatelessWidget {
       listenable: languageNotifier,
       builder: (context, _) {
         final s = AppStrings(languageNotifier.value);
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return Scaffold(
-          backgroundColor: const Color(0xFF050505),
+          backgroundColor: isDark
+              ? const Color(0xFF050505)
+              : Theme.of(context).scaffoldBackgroundColor,
           body: ApexBackground(
             child: SafeArea(
               child: Column(
@@ -79,15 +83,18 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       child: Row(
         children: [
           GestureDetector(
             onTap: onBack,
-            child: const Icon(
+            child: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: AppColors.white,
+              color: isDark ? AppColors.white : colors.textPrimary,
               size: 20,
             ),
           ),
@@ -95,8 +102,8 @@ class _Header extends StatelessWidget {
           Expanded(
             child: Text(
               s.honestBoosterScreenTitle,
-              style: const TextStyle(
-                color: AppColors.white,
+              style: TextStyle(
+                color: isDark ? AppColors.white : colors.textPrimary,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 0.2,
@@ -121,9 +128,15 @@ class _IntroBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
+        // Container tint/border stay raw cyberBlue in both themes — Class A
+        // brand-accent container fill, unchanged (binding rules only govern
+        // foreground text/icon, not background/border fills).
         color: AppColors.cyberBlue.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
@@ -136,15 +149,17 @@ class _IntroBox extends StatelessWidget {
         children: [
           Icon(
             Icons.verified_outlined,
-            color: AppColors.cyberBlue.withValues(alpha: 0.8),
+            color: isDark
+                ? AppColors.cyberBlue.withValues(alpha: 0.8)
+                : colors.blueOnContainerLight,
             size: 16,
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               s.honestBoosterIntro,
-              style: const TextStyle(
-                color: AppColors.textGray,
+              style: TextStyle(
+                color: isDark ? AppColors.textGray : colors.textSecondary,
                 fontSize: 13,
                 height: 1.5,
               ),
@@ -166,10 +181,16 @@ class _FaqItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Divider(color: Color(0xFF1E1E1E), height: 1),
+        Divider(
+          color: isDark ? const Color(0xFF1E1E1E) : colors.divider,
+          height: 1,
+        ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: Column(
@@ -177,8 +198,9 @@ class _FaqItem extends StatelessWidget {
             children: [
               Text(
                 question,
-                style: const TextStyle(
-                  color: AppColors.apexGreen,
+                style: TextStyle(
+                  color:
+                      isDark ? AppColors.apexGreen : colors.greenOnContainerLight,
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
                   height: 1.3,
@@ -187,8 +209,8 @@ class _FaqItem extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 answer,
-                style: const TextStyle(
-                  color: AppColors.textGray,
+                style: TextStyle(
+                  color: isDark ? AppColors.textGray : colors.textSecondary,
                   fontSize: 13,
                   height: 1.55,
                 ),
