@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/onboarding/onboarding_flow.dart';
+import '../../../core/theme/apex_theme_colors.dart';
 import '../../widgets/apex_background.dart';
 import '../../widgets/apex_feature_card.dart';
 
@@ -19,8 +20,11 @@ class WelcomeScreen extends StatelessWidget {
       listenable: languageNotifier,
       builder: (context, _) {
         final s = AppStrings(languageNotifier.value);
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: isDark
+              ? AppColors.background
+              : Theme.of(context).scaffoldBackgroundColor,
           body: ApexBackground(
             child: SafeArea(
               child: Padding(
@@ -56,13 +60,16 @@ class WelcomeScreen extends StatelessWidget {
   }
 
   Widget _buildHero(BuildContext context, AppStrings s) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           s.appName,
           style: Theme.of(context).textTheme.displayMedium?.copyWith(
-            color: AppColors.apexGreen,
+            color: isDark ? AppColors.apexGreen : colors.greenOnContainerLight,
             shadows: [
               Shadow(
                 color: AppColors.apexGreen.withValues(alpha: 0.5),
@@ -85,7 +92,7 @@ class WelcomeScreen extends StatelessWidget {
         Text(
           s.welcomeIntroLine,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: AppColors.textGray,
+            color: isDark ? AppColors.textGray : colors.textSecondary,
             height: 1.5,
           ),
         ).animate().fadeIn(delay: 320.ms, duration: 600.ms),
@@ -124,6 +131,9 @@ class WelcomeScreen extends StatelessWidget {
   }
 
   Widget _buildCta(BuildContext context, AppStrings s) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Column(
       children: [
         Container(
@@ -174,7 +184,9 @@ class WelcomeScreen extends StatelessWidget {
           child: Text(
             s.welcomeCtaSkip,
             style: TextStyle(
-              color: AppColors.textGray.withValues(alpha: 0.85),
+              color: isDark
+                  ? AppColors.textGray.withValues(alpha: 0.85)
+                  : colors.textSecondary.withValues(alpha: 0.85),
               fontWeight: FontWeight.w600,
               letterSpacing: 1.0,
               fontSize: 13,

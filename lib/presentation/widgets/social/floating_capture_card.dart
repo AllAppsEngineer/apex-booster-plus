@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:apex_booster_plus/core/constants/app_colors.dart';
 import 'package:apex_booster_plus/core/i18n/app_language.dart';
 import 'package:apex_booster_plus/core/i18n/app_strings.dart';
+import 'package:apex_booster_plus/core/theme/apex_theme_colors.dart';
 import 'package:apex_booster_plus/data/services/screen_capture_service.dart';
 import 'package:apex_booster_plus/presentation/services/floating_capture_service.dart';
 import 'package:apex_booster_plus/presentation/widgets/apex_badge.dart';
@@ -28,6 +29,10 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
   bool _overlayOn = false;
 
   static const _optInKey = 'apex_floating_opted_in';
+
+  bool get _isDark => Theme.of(context).brightness == Brightness.dark;
+  ApexThemeColors get _colors =>
+      Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
 
   @override
   void initState() {
@@ -94,24 +99,26 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
     if (!mounted) return;
 
     if (!optedIn) {
+      final isDark = _isDark;
+      final colors = _colors;
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          backgroundColor: const Color(0xFF1A1A1A),
+          backgroundColor: isDark ? const Color(0xFF1A1A1A) : colors.surfaceContainerHigh,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           title: Text(
             s.floatingCaptureOptInTitle,
-            style: const TextStyle(
-              color: AppColors.white,
+            style: TextStyle(
+              color: isDark ? AppColors.white : colors.textPrimary,
               fontWeight: FontWeight.bold,
               fontSize: 17,
             ),
           ),
           content: Text(
             s.floatingCaptureOptInBody,
-            style: const TextStyle(
-              color: AppColors.textGray,
+            style: TextStyle(
+              color: isDark ? AppColors.textGray : colors.textSecondary,
               fontSize: 13,
               height: 1.5,
             ),
@@ -121,8 +128,8 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
               onPressed: () => Navigator.of(ctx).pop(false),
               child: Text(
                 s.actionCancel,
-                style: const TextStyle(
-                  color: AppColors.textGray,
+                style: TextStyle(
+                  color: isDark ? AppColors.textGray : colors.textSecondary,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.8,
                 ),
@@ -132,8 +139,11 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
               onPressed: () => Navigator.of(ctx).pop(true),
               child: Text(
                 s.floatingCaptureEnable,
-                style: const TextStyle(
-                  color: AppColors.apexGreen,
+                // Confirm text — official apexGreen fails 4.5:1 as
+                // foreground on the Light dialog surface; migrated to
+                // greenOnContainerLight. Dark unchanged.
+                style: TextStyle(
+                  color: isDark ? AppColors.apexGreen : colors.greenOnContainerLight,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.8,
                 ),
@@ -192,7 +202,7 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(s.captureScreenDenied),
-          backgroundColor: const Color(0xFF1A1A1A),
+          backgroundColor: _isDark ? const Color(0xFF1A1A1A) : _colors.surfaceContainerHigh,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -217,15 +227,17 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
   // armada — o usuário escolhe um dos dois antes do consentimento nativo.
   Future<CaptureMode?> _pickCaptureMode() async {
     final s = AppStrings(languageNotifier.value);
+    final isDark = _isDark;
+    final colors = _colors;
     return showDialog<CaptureMode>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: isDark ? const Color(0xFF1A1A1A) : colors.surfaceContainerHigh,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text(
           s.captureModeDialogTitle,
-          style: const TextStyle(
-            color: AppColors.white,
+          style: TextStyle(
+            color: isDark ? AppColors.white : colors.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 17,
           ),
@@ -253,8 +265,8 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(
               s.actionCancel,
-              style: const TextStyle(
-                color: AppColors.textGray,
+              style: TextStyle(
+                color: isDark ? AppColors.textGray : colors.textSecondary,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.8,
               ),
@@ -268,15 +280,17 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
   // SOCIAL-U7B: duração escolhida antes do consentimento, junto com o modo.
   Future<int?> _pickVideoDuration() async {
     final s = AppStrings(languageNotifier.value);
+    final isDark = _isDark;
+    final colors = _colors;
     return showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A1A),
+        backgroundColor: isDark ? const Color(0xFF1A1A1A) : colors.surfaceContainerHigh,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         title: Text(
           s.videoDurationDialogTitle,
-          style: const TextStyle(
-            color: AppColors.white,
+          style: TextStyle(
+            color: isDark ? AppColors.white : colors.textPrimary,
             fontWeight: FontWeight.bold,
             fontSize: 17,
           ),
@@ -299,8 +313,8 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(
               s.actionCancel,
-              style: const TextStyle(
-                color: AppColors.textGray,
+              style: TextStyle(
+                color: isDark ? AppColors.textGray : colors.textSecondary,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.8,
               ),
@@ -324,19 +338,30 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
     final s = AppStrings(languageNotifier.value);
     final isLoading = _permState == _FloatPermState.loading;
     final permRequired = _permState == _FloatPermState.required;
+    final isDark = _isDark;
+    final colors = _colors;
 
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            (_overlayOn ? AppColors.apexGreen : AppColors.textGray)
-                .withValues(alpha: _overlayOn ? 0.10 : 0.06),
-            AppColors.white.withValues(alpha: 0.02),
-          ],
-        ),
+        // Dark keeps the original translucent gradient byte-identical;
+        // Light uses a solid tonal-container fill (green when armed, plain
+        // card surface otherwise) — same technique as the other accent
+        // cards migrated in this task.
+        gradient: isDark
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  (_overlayOn ? AppColors.apexGreen : AppColors.textGray)
+                      .withValues(alpha: _overlayOn ? 0.10 : 0.06),
+                  AppColors.white.withValues(alpha: 0.02),
+                ],
+              )
+            : null,
+        color: isDark
+            ? null
+            : (_overlayOn ? colors.greenContainer : colors.cardSurface),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: (_overlayOn ? AppColors.apexGreen : AppColors.textGray)
@@ -367,7 +392,9 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
           Text(
             s.captureFloatCardTitle,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: permRequired ? AppColors.textGray : AppColors.white,
+                  color: permRequired
+                      ? (isDark ? AppColors.textGray : colors.textSecondary)
+                      : (isDark ? AppColors.white : colors.textPrimary),
                   fontWeight: FontWeight.bold,
                 ),
           ),
@@ -377,7 +404,9 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
                 ? s.floatingCapturePermission
                 : s.captureFloatCardSubtitle,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textGray.withValues(alpha: 0.8),
+                  color: isDark
+                      ? AppColors.textGray.withValues(alpha: 0.8)
+                      : colors.textSecondary,
                   fontSize: 13,
                 ),
           ),
@@ -390,10 +419,13 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
                   _overlayOn
                       ? s.captureFloatCardEnabled
                       : s.captureFloatCardDisabled,
+                  // "Ativado" text is apexGreen foreground on this card's
+                  // own (Light) near-white surface — migrated to
+                  // greenOnContainerLight; Dark unchanged.
                   style: TextStyle(
                     color: _overlayOn
-                        ? AppColors.apexGreen
-                        : AppColors.textGray,
+                        ? (isDark ? AppColors.apexGreen : colors.greenOnContainerLight)
+                        : (isDark ? AppColors.textGray : colors.textSecondary),
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -404,10 +436,11 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
                   activeThumbColor: AppColors.apexGreen,
                   activeTrackColor:
                       AppColors.apexGreen.withValues(alpha: 0.28),
-                  inactiveThumbColor:
-                      AppColors.textGray.withValues(alpha: 0.5),
+                  inactiveThumbColor: isDark
+                      ? AppColors.textGray.withValues(alpha: 0.5)
+                      : colors.disabled,
                   inactiveTrackColor:
-                      AppColors.white.withValues(alpha: 0.08),
+                      isDark ? AppColors.white.withValues(alpha: 0.08) : colors.divider,
                 ),
               ],
             ),
@@ -422,7 +455,11 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
                 style: ElevatedButton.styleFrom(
                   backgroundColor:
                       AppColors.apexGreen.withValues(alpha: 0.15),
-                  foregroundColor: AppColors.apexGreen,
+                  // Icon + label foreground on this 15%-tint background —
+                  // migrated to greenOnContainerLight in Light (fails 4.5:1
+                  // otherwise). Dark unchanged.
+                  foregroundColor:
+                      isDark ? AppColors.apexGreen : colors.greenOnContainerLight,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
                     side: BorderSide(
@@ -446,12 +483,16 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
           ],
           if (!isLoading && !permRequired) ...[
             const SizedBox(height: 12),
-            const Divider(color: Color(0xFF2A2A2A), height: 1),
+            Divider(
+                color: isDark ? const Color(0xFF2A2A2A) : colors.divider,
+                height: 1),
             const SizedBox(height: 10),
             Text(
               s.captureFloatCardFooterNote,
               style: TextStyle(
-                color: AppColors.textGray.withValues(alpha: 0.7),
+                color: isDark
+                    ? AppColors.textGray.withValues(alpha: 0.7)
+                    : colors.textSecondary,
                 fontSize: 12,
                 height: 1.4,
               ),
@@ -467,7 +508,12 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
 
   Widget _buildStatusChip(
       AppStrings s, bool isLoading, bool permRequired) {
+    final isDark = _isDark;
+    final colors = _colors;
     if (isLoading) {
+      // Loading spinner accent — not a text/icon-on-surface foreground in
+      // the strict sense (transient, low-emphasis); kept as-is both themes,
+      // same treatment as other brand-accent spinners in this migration.
       return SizedBox(
         width: 14,
         height: 14,
@@ -492,8 +538,11 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
           s.captureFloatCardPermRequired,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
+          // Foreground on this chip's own 12%-tint (near-white in Light) —
+          // official energyOrange fails 4.5:1 there; migrated to
+          // orangeOnContainerLight. Dark unchanged.
           style: TextStyle(
-            color: AppColors.energyOrange,
+            color: isDark ? AppColors.energyOrange : colors.orangeOnContainerLight,
             fontSize: 11,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.5,
@@ -517,8 +566,13 @@ class _FloatingCaptureCardState extends State<FloatingCaptureCard>
         _overlayOn ? s.captureFloatCardEnabled : s.captureFloatCardDisabled,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
+        // Same foreground-on-own-tint reasoning as above: apexGreen case
+        // migrates to greenOnContainerLight in Light; the neutral gray case
+        // migrates to textSecondary. Dark unchanged either way.
         style: TextStyle(
-          color: _overlayOn ? AppColors.apexGreen : AppColors.textGray,
+          color: _overlayOn
+              ? (isDark ? AppColors.apexGreen : colors.greenOnContainerLight)
+              : (isDark ? AppColors.textGray : colors.textSecondary),
           fontSize: 11,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.5,
@@ -545,6 +599,21 @@ class _CaptureModeOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
+    // Foreground title text on this option's own 6%-tint background
+    // (near-white in Light). apexGreen/cyberBlue each migrate to their
+    // derived on-container tone (both fail 4.5:1 unmodified). Background
+    // tint + border stay the fixed brand hex in both themes (Class A
+    // accent).
+    final titleColor = isDark
+        ? color
+        : (color == AppColors.apexGreen
+            ? colors.greenOnContainerLight
+            : color == AppColors.cyberBlue
+                ? colors.blueOnContainerLight
+                : color);
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -564,7 +633,7 @@ class _CaptureModeOption extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  color: color,
+                  color: titleColor,
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
                 ),
@@ -572,8 +641,8 @@ class _CaptureModeOption extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  color: AppColors.textGray,
+                style: TextStyle(
+                  color: isDark ? AppColors.textGray : colors.textSecondary,
                   fontSize: 12,
                 ),
               ),
@@ -593,6 +662,9 @@ class _DurationOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -609,8 +681,8 @@ class _DurationOption extends StatelessWidget {
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.cyberBlue,
+            style: TextStyle(
+              color: isDark ? AppColors.cyberBlue : colors.blueOnContainerLight,
               fontWeight: FontWeight.bold,
               fontSize: 14,
             ),

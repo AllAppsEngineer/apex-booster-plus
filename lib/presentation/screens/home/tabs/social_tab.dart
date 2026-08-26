@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:apex_booster_plus/core/constants/app_colors.dart';
 import 'package:apex_booster_plus/core/i18n/app_language.dart';
 import 'package:apex_booster_plus/core/i18n/app_strings.dart';
+import 'package:apex_booster_plus/core/theme/apex_theme_colors.dart';
 import 'package:apex_booster_plus/data/repositories/shared_preferences_game_library_repository.dart';
 import 'package:apex_booster_plus/domain/entities/apex_game.dart';
 import 'package:apex_booster_plus/presentation/widgets/apex_background.dart';
@@ -51,6 +52,9 @@ class _SocialTabState extends State<SocialTab> {
       listenable: languageNotifier,
       builder: (context, _) {
         final s = AppStrings(languageNotifier.value);
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        final colors =
+            Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
         return ApexBackground(
           child: SafeArea(
             child: SingleChildScrollView(
@@ -62,7 +66,7 @@ class _SocialTabState extends State<SocialTab> {
                   Text(
                     s.socialTabTitle,
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: AppColors.white,
+                          color: isDark ? AppColors.white : colors.textPrimary,
                           fontWeight: FontWeight.bold,
                           height: 1.2,
                         ),
@@ -71,7 +75,7 @@ class _SocialTabState extends State<SocialTab> {
                   Text(
                     s.socialTabSubtitle,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppColors.textGray,
+                          color: isDark ? AppColors.textGray : colors.textSecondary,
                         ),
                   ),
                   const SizedBox(height: 28),
@@ -101,17 +105,29 @@ class _CreateCardSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.apexGreen.withValues(alpha: 0.08),
-            AppColors.white.withValues(alpha: 0.03),
-          ],
-        ),
+        // Dark keeps the original translucent brand gradient byte-identical;
+        // Light uses the soft green tonal container fill (this card is a
+        // green-accented "featured" CTA, matching its green badge/border —
+        // same container-token technique used for accent cards elsewhere in
+        // this migration) since a faint white tint alone doesn't separate
+        // the card from an already-light page background.
+        gradient: isDark
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.apexGreen.withValues(alpha: 0.08),
+                  AppColors.white.withValues(alpha: 0.03),
+                ],
+              )
+            : null,
+        color: isDark ? null : colors.greenContainer,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: AppColors.apexGreen.withValues(alpha: 0.22),
@@ -127,7 +143,7 @@ class _CreateCardSection extends StatelessWidget {
           Text(
             s.socialStudioCreateCard,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: AppColors.white,
+                  color: isDark ? AppColors.white : colors.textPrimary,
                   fontWeight: FontWeight.bold,
                 ),
           ),
@@ -135,7 +151,7 @@ class _CreateCardSection extends StatelessWidget {
           Text(
             s.socialStudioCreateCardHint,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textGray,
+                  color: isDark ? AppColors.textGray : colors.textSecondary,
                   fontSize: 13,
                 ),
           ),
@@ -152,7 +168,9 @@ class _CreateCardSection extends StatelessWidget {
             Text(
               s.socialTabPickGameEmpty,
               style: TextStyle(
-                color: AppColors.textGray.withValues(alpha: 0.8),
+                color: isDark
+                    ? AppColors.textGray.withValues(alpha: 0.8)
+                    : colors.textSecondary,
                 fontSize: 13,
               ),
             )
@@ -182,7 +200,9 @@ class _CreateCardSection extends StatelessWidget {
             Text(
               s.socialTabQuickAccessLabel.toUpperCase(),
               style: TextStyle(
-                color: AppColors.textGray.withValues(alpha: 0.6),
+                color: isDark
+                    ? AppColors.textGray.withValues(alpha: 0.6)
+                    : colors.textSecondary,
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 1.2,
@@ -207,9 +227,12 @@ class _CreateCardSection extends StatelessWidget {
       return;
     }
     debugPrint('[ApexStudio] create new card cta - opening game chooser');
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: isDark ? const Color(0xFF111111) : colors.surfaceContainerHigh,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -227,6 +250,9 @@ class _GameChooserSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return SafeArea(
       top: false,
       child: Padding(
@@ -240,7 +266,7 @@ class _GameChooserSheet extends StatelessWidget {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF333333),
+                  color: isDark ? const Color(0xFF333333) : colors.divider,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -248,8 +274,8 @@ class _GameChooserSheet extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               s.socialTabChooseGameSheetTitle,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: isDark ? Colors.white : colors.textPrimary,
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
               ),
@@ -257,8 +283,8 @@ class _GameChooserSheet extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               s.socialTabChooseGameSheetSubtitle,
-              style: const TextStyle(
-                color: Color(0xFF666666),
+              style: TextStyle(
+                color: isDark ? const Color(0xFF666666) : colors.textSecondary,
                 fontSize: 12,
               ),
             ),
@@ -282,6 +308,9 @@ class _GamePickerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(10),
@@ -301,13 +330,17 @@ class _GamePickerTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   game.name,
-                  style: const TextStyle(
-                    color: AppColors.white,
+                  style: TextStyle(
+                    color: isDark ? AppColors.white : colors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
+              // Decorative trailing chevron, low-alpha — exempt from the
+              // 3:1 icon bar per the established precedent in
+              // configuracoes_tab.dart/biblioteca_tab.dart (redundant with
+              // the whole tappable row). Kept as the fixed brand hex.
               Icon(
                 Icons.arrow_forward_ios_rounded,
                 color: AppColors.apexGreen.withValues(alpha: 0.45),

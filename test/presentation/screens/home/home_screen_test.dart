@@ -3,23 +3,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:apex_booster_plus/core/i18n/app_language.dart';
+import 'package:apex_booster_plus/core/theme/app_theme.dart';
 import 'package:apex_booster_plus/presentation/screens/home/home_screen.dart';
 
 void _mockChannels() {
-  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-  messenger.setMockMethodCallHandler(
-    const MethodChannel('apex/overlay'),
-    (call) async {
-      switch (call.method) {
-        case 'isOverlayPermissionGranted':
-          return false;
-        case 'isFloatingShowing':
-          return false;
-        default:
-          return null;
-      }
-    },
-  );
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  messenger.setMockMethodCallHandler(const MethodChannel('apex/overlay'), (
+    call,
+  ) async {
+    switch (call.method) {
+      case 'isOverlayPermissionGranted':
+        return false;
+      case 'isFloatingShowing':
+        return false;
+      default:
+        return null;
+    }
+  });
   messenger.setMockMethodCallHandler(
     const MethodChannel('apex/capture'),
     (call) async => call.method == 'isSessionArmed' ? false : null,
@@ -54,7 +55,8 @@ void _mockChannels() {
 }
 
 void _clearChannels() {
-  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   for (final name in [
     'apex/overlay',
     'apex/capture',
@@ -79,22 +81,28 @@ void main() {
 
   Widget wrap() => const MaterialApp(home: HomeScreen());
 
-  testWidgets('bottom nav mostra as 6 abas na ordem esperada, incluindo Studio',
-      (tester) async {
-    await tester.pumpWidget(wrap());
-    await tester.pumpAndSettle();
+  Widget wrapThemed(ThemeData theme) =>
+      MaterialApp(theme: theme, home: const HomeScreen());
 
-    expect(find.text('Início'), findsOneWidget);
-    expect(find.text('Biblioteca'), findsOneWidget);
-    expect(find.text('Preparar'), findsOneWidget);
-    expect(find.text('Studio'), findsOneWidget);
-    expect(find.text('Histórico'), findsOneWidget);
-    expect(find.text('Config.'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+  testWidgets(
+    'bottom nav mostra as 6 abas na ordem esperada, incluindo Studio',
+    (tester) async {
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
 
-  testWidgets('tocar em Studio abre a aba com Modo Captura e Criar Card',
-      (tester) async {
+      expect(find.text('Início'), findsOneWidget);
+      expect(find.text('Biblioteca'), findsOneWidget);
+      expect(find.text('Preparar'), findsOneWidget);
+      expect(find.text('Studio'), findsOneWidget);
+      expect(find.text('Histórico'), findsOneWidget);
+      expect(find.text('Config.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('tocar em Studio abre a aba com Modo Captura e Criar Card', (
+    tester,
+  ) async {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
 
@@ -106,8 +114,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('aba Config continua acessivel apos adicionar Studio',
-      (tester) async {
+  testWidgets('aba Config continua acessivel apos adicionar Studio', (
+    tester,
+  ) async {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
 
@@ -115,6 +124,22 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Apex Booster+'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('bottom nav renders in Dark without exception', (tester) async {
+    await tester.pumpWidget(wrapThemed(AppTheme.dark));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomNavigationBar), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('bottom nav renders in Light without exception', (tester) async {
+    await tester.pumpWidget(wrapThemed(AppTheme.light));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(BottomNavigationBar), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

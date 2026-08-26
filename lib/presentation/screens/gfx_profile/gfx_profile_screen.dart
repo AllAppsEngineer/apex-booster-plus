@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:apex_booster_plus/core/constants/app_colors.dart';
 import 'package:apex_booster_plus/core/i18n/app_language.dart';
 import 'package:apex_booster_plus/core/i18n/app_strings.dart';
+import 'package:apex_booster_plus/core/theme/apex_theme_colors.dart';
 import 'package:apex_booster_plus/data/repositories/shared_preferences_game_library_repository.dart';
 import 'package:apex_booster_plus/domain/entities/apex_game.dart';
 import 'package:apex_booster_plus/domain/entities/gfx_profile.dart';
@@ -69,7 +70,7 @@ class _GfxProfileScreenState extends State<GfxProfileScreen> {
       builder: (context, _) {
         final s = AppStrings(languageNotifier.value);
         return Scaffold(
-          backgroundColor: const Color(0xFF050505),
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           body: ApexBackground(
             child: SafeArea(
               child: Column(
@@ -112,31 +113,38 @@ class _GfxHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 12, 8, 4),
       child: Row(
         children: [
           IconButton(
             onPressed: onBack,
-            icon: const Icon(
+            icon: Icon(
               Icons.arrow_back_ios_new_rounded,
-              color: AppColors.white,
+              color: isDark ? AppColors.white : colors.textPrimary,
               size: 20,
             ),
             tooltip: s.gfxBackTooltip,
           ),
           Row(
             children: [
-              const Icon(
+              // Title icon sits directly on the ambient (Light) background,
+              // not a tinted container — qualifies for the derived tone.
+              Icon(
                 Icons.tune_rounded,
-                color: AppColors.energyOrange,
+                color: isDark
+                    ? AppColors.energyOrange
+                    : colors.orangeOnContainerLight,
                 size: 18,
               ),
               const SizedBox(width: 8),
               Text(
                 s.gfxTitle,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      color: AppColors.white,
+                      color: isDark ? AppColors.white : colors.textPrimary,
                       fontWeight: FontWeight.bold,
                     ),
               ),
@@ -158,6 +166,9 @@ class _GameNotFound extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -166,14 +177,16 @@ class _GameNotFound extends StatelessWidget {
           children: [
             Icon(
               Icons.videogame_asset_off_rounded,
-              color: AppColors.textGray.withValues(alpha: 0.45),
+              color: isDark
+                  ? AppColors.textGray.withValues(alpha: 0.45)
+                  : colors.textSecondary,
               size: 56,
             ),
             const SizedBox(height: 20),
             Text(
               s.gfxNotFoundTitle,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AppColors.white,
+                    color: isDark ? AppColors.white : colors.textPrimary,
                     fontWeight: FontWeight.bold,
                   ),
               textAlign: TextAlign.center,
@@ -182,7 +195,7 @@ class _GameNotFound extends StatelessWidget {
             Text(
               s.gfxNotFoundDesc,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textGray,
+                    color: isDark ? AppColors.textGray : colors.textSecondary,
                     fontSize: 13,
                   ),
               textAlign: TextAlign.center,
@@ -236,6 +249,9 @@ class _GfxContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currentProfile = GfxProfile.fromLabel(game.localProfileName);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
 
     return SingleChildScrollView(
       physics: const ClampingScrollPhysics(),
@@ -251,7 +267,7 @@ class _GfxContent extends StatelessWidget {
           Text(
             s.gfxInstruction,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textGray,
+                  color: isDark ? AppColors.textGray : colors.textSecondary,
                   fontSize: 13,
                 ),
           ).animate().fadeIn(duration: 400.ms, delay: 80.ms),
@@ -293,13 +309,19 @@ class _GfxContent extends StatelessWidget {
               Icon(
                 Icons.info_outline_rounded,
                 size: 12,
-                color: AppColors.textGray.withValues(alpha: 0.5),
+                color: isDark
+                    ? AppColors.textGray.withValues(alpha: 0.5)
+                    : colors.textSecondary,
               ),
               const SizedBox(width: 6),
+              // Honest-disclaimer copy (CLAUDE.md §10) — wording unchanged,
+              // only the color token migrates.
               Text(
                 s.gfxFootnote,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppColors.textGray.withValues(alpha: 0.5),
+                      color: isDark
+                          ? AppColors.textGray.withValues(alpha: 0.5)
+                          : colors.textSecondary,
                       fontSize: 11,
                       fontStyle: FontStyle.italic,
                     ),
@@ -330,17 +352,26 @@ class _GameBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolvedProfile = GfxProfile.fromLabel(game.localProfileName);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.energyOrange.withValues(alpha: 0.12),
-            AppColors.white.withValues(alpha: 0.04),
-          ],
-        ),
+        // Dark keeps the translucent gradient byte-identical; Light uses a
+        // solid orange-tonal container instead (translucent white-over-dark
+        // gradients wash out on a light ambient background).
+        gradient: isDark
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.energyOrange.withValues(alpha: 0.12),
+                  AppColors.white.withValues(alpha: 0.04),
+                ],
+              )
+            : null,
+        color: isDark ? null : colors.orangeContainer,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: AppColors.energyOrange.withValues(alpha: 0.25),
@@ -359,7 +390,7 @@ class _GameBanner extends StatelessWidget {
                 Text(
                   game.name,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppColors.white,
+                        color: isDark ? AppColors.white : colors.textPrimary,
                         fontWeight: FontWeight.bold,
                       ),
                   maxLines: 2,
@@ -367,10 +398,16 @@ class _GameBanner extends StatelessWidget {
                 ),
                 if (game.localProfileName != null) ...[
                   const SizedBox(height: 4),
+                  // "Current profile" line is always rendered in the energy-
+                  // orange hue regardless of which profile is active — a
+                  // foreground use directly on the (Light) banner surface,
+                  // so it qualifies for the derived tone.
                   Text(
                     '${s.gfxCurrentPrefix}${resolvedProfile != null ? s.gfxProfileLabel(resolvedProfile) : game.localProfileName!}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.energyOrange,
+                          color: isDark
+                              ? AppColors.energyOrange
+                              : colors.orangeOnContainerLight,
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         ),
@@ -402,31 +439,71 @@ class _ProfileCard extends StatelessWidget {
     required this.onTap,
   });
 
+  /// Resolves the "on-container" foreground substitute for [profile]'s
+  /// [GfxProfile.accentColor] when it's rendered directly as text/icon on a
+  /// light surface. apexGreen/energyOrange/cyberBlue each map to their
+  /// derived on-container tone; textGray (Economia) is an ordinary
+  /// muted-text color, not a brand-color concern, so it maps straight to
+  /// the semantic `textSecondary` token.
+  Color _resolvedAccent(ApexThemeColors colors, bool isDark) {
+    final accent = profile.accentColor;
+    if (isDark) return accent;
+    if (accent == AppColors.apexGreen) return colors.greenOnContainerLight;
+    if (accent == AppColors.energyOrange) return colors.orangeOnContainerLight;
+    if (accent == AppColors.textGray) return colors.textSecondary;
+    if (accent == AppColors.cyberBlue) return colors.blueOnContainerLight;
+    return accent;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
+    final resolvedAccent = _resolvedAccent(colors, isDark);
+    // Light-only solid tonal-container fill for the selected state (Task 0
+    // containers), chosen per profile's brand accent; "Economia" has no
+    // brand hue (textGray) so it falls back to a neutral elevated surface.
+    final Color selectedContainerLight;
+    final accent = profile.accentColor;
+    if (accent == AppColors.apexGreen) {
+      selectedContainerLight = colors.greenContainer;
+    } else if (accent == AppColors.energyOrange) {
+      selectedContainerLight = colors.orangeContainer;
+    } else if (accent == AppColors.cyberBlue) {
+      selectedContainerLight = colors.blueContainer;
+    } else {
+      selectedContainerLight = colors.surfaceContainerHigh;
+    }
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
-        gradient: isSelected
-            ? LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  profile.accentColor.withValues(alpha: 0.18),
-                  profile.accentColor.withValues(alpha: 0.06),
-                ],
-              )
-            : LinearGradient(
-                colors: [
-                  AppColors.white.withValues(alpha: 0.05),
-                  AppColors.white.withValues(alpha: 0.02),
-                ],
-              ),
+        gradient: isDark
+            ? (isSelected
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      profile.accentColor.withValues(alpha: 0.18),
+                      profile.accentColor.withValues(alpha: 0.06),
+                    ],
+                  )
+                : LinearGradient(
+                    colors: [
+                      AppColors.white.withValues(alpha: 0.05),
+                      AppColors.white.withValues(alpha: 0.02),
+                    ],
+                  ))
+            : null,
+        color: isDark
+            ? null
+            : (isSelected ? selectedContainerLight : colors.cardSurface),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isSelected
               ? profile.accentColor.withValues(alpha: 0.55)
-              : AppColors.white.withValues(alpha: 0.08),
+              : (isDark ? AppColors.white.withValues(alpha: 0.08) : colors.divider),
           width: isSelected ? 1.5 : 1,
         ),
         boxShadow: isSelected
@@ -464,7 +541,7 @@ class _ProfileCard extends StatelessWidget {
                   ),
                   child: Icon(
                     profile.icon,
-                    color: profile.accentColor,
+                    color: resolvedAccent,
                     size: 20,
                   ),
                 ),
@@ -477,8 +554,8 @@ class _ProfileCard extends StatelessWidget {
                         s.gfxProfileLabel(profile),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: isSelected
-                                  ? profile.accentColor
-                                  : AppColors.white,
+                                  ? resolvedAccent
+                                  : (isDark ? AppColors.white : colors.textPrimary),
                               fontWeight: isSelected
                                   ? FontWeight.bold
                                   : FontWeight.w500,
@@ -489,7 +566,7 @@ class _ProfileCard extends StatelessWidget {
                       Text(
                         s.gfxProfileDescription(profile),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textGray,
+                              color: isDark ? AppColors.textGray : colors.textSecondary,
                               fontSize: 12,
                             ),
                       ),
@@ -500,13 +577,15 @@ class _ProfileCard extends StatelessWidget {
                 if (isSelected)
                   Icon(
                     Icons.check_circle_rounded,
-                    color: profile.accentColor,
+                    color: resolvedAccent,
                     size: 22,
                   )
                 else
                   Icon(
                     Icons.radio_button_unchecked_rounded,
-                    color: AppColors.textGray.withValues(alpha: 0.35),
+                    color: isDark
+                        ? AppColors.textGray.withValues(alpha: 0.35)
+                        : colors.textSecondary.withValues(alpha: 0.6),
                     size: 22,
                   ),
               ],
@@ -535,17 +614,22 @@ class _NoneCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
-        color: isSelected
-            ? AppColors.textGray.withValues(alpha: 0.08)
-            : Colors.transparent,
+        color: isDark
+            ? (isSelected ? AppColors.textGray.withValues(alpha: 0.08) : Colors.transparent)
+            : (isSelected ? colors.surfaceContainerHigh : colors.cardSurface),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isSelected
-              ? AppColors.textGray.withValues(alpha: 0.35)
-              : AppColors.white.withValues(alpha: 0.06),
+          color: isDark
+              ? (isSelected
+                  ? AppColors.textGray.withValues(alpha: 0.35)
+                  : AppColors.white.withValues(alpha: 0.06))
+              : colors.divider,
           width: isSelected ? 1.5 : 1,
         ),
       ),
@@ -573,7 +657,9 @@ class _NoneCard extends StatelessWidget {
                   ),
                   child: Icon(
                     Icons.remove_circle_outline_rounded,
-                    color: AppColors.textGray.withValues(alpha: 0.55),
+                    color: isDark
+                        ? AppColors.textGray.withValues(alpha: 0.55)
+                        : colors.textSecondary,
                     size: 20,
                   ),
                 ),
@@ -586,8 +672,8 @@ class _NoneCard extends StatelessWidget {
                         s.gfxNoneLabel,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: isSelected
-                                  ? AppColors.white
-                                  : AppColors.textGray,
+                                  ? (isDark ? AppColors.white : colors.textPrimary)
+                                  : (isDark ? AppColors.textGray : colors.textSecondary),
                               fontWeight: isSelected
                                   ? FontWeight.bold
                                   : FontWeight.normal,
@@ -601,7 +687,9 @@ class _NoneCard extends StatelessWidget {
                       Text(
                         s.gfxNoneDesc,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: AppColors.textGray.withValues(alpha: 0.6),
+                              color: isDark
+                                  ? AppColors.textGray.withValues(alpha: 0.6)
+                                  : colors.textSecondary,
                               fontSize: 12,
                             ),
                       ),
@@ -612,13 +700,15 @@ class _NoneCard extends StatelessWidget {
                 if (isSelected)
                   Icon(
                     Icons.check_circle_rounded,
-                    color: AppColors.textGray,
+                    color: isDark ? AppColors.textGray : colors.textPrimary,
                     size: 22,
                   )
                 else
                   Icon(
                     Icons.radio_button_unchecked_rounded,
-                    color: AppColors.textGray.withValues(alpha: 0.3),
+                    color: isDark
+                        ? AppColors.textGray.withValues(alpha: 0.3)
+                        : colors.textSecondary.withValues(alpha: 0.6),
                     size: 22,
                   ),
               ],

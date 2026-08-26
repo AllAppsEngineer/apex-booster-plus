@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:apex_booster_plus/core/constants/app_colors.dart';
 import 'package:apex_booster_plus/core/i18n/app_language.dart';
 import 'package:apex_booster_plus/core/i18n/app_strings.dart';
+import 'package:apex_booster_plus/core/theme/apex_theme_colors.dart';
 import 'package:apex_booster_plus/data/services/external_url_service.dart';
 import 'package:apex_booster_plus/data/services/screen_capture_service.dart';
 
@@ -37,9 +38,12 @@ class CaptureDisclosureSheet extends StatelessWidget {
     final ackVersion = prefs.getInt(_ackVersionKey) ?? 0;
     if (ackVersion >= kCaptureDisclosureVersion) return true;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
-      backgroundColor: const Color(0xFF111111),
+      backgroundColor: isDark ? const Color(0xFF111111) : colors.surfaceContainerHigh,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -56,6 +60,9 @@ class CaptureDisclosureSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = AppStrings(languageNotifier.value);
     final isVideo = mode == CaptureMode.video;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
 
     final bullets = <String>[
       isVideo
@@ -84,7 +91,7 @@ class CaptureDisclosureSheet extends StatelessWidget {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF333333),
+                  color: isDark ? const Color(0xFF333333) : colors.divider,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -100,9 +107,12 @@ class CaptureDisclosureSheet extends StatelessWidget {
                     color: AppColors.apexGreen.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(
+                  // Foreground icon on this 12%-tint box (near-white in
+                  // Light) — official apexGreen fails 3:1 there; migrated
+                  // to greenOnContainerLight. Dark unchanged.
+                  child: Icon(
                     Icons.privacy_tip_outlined,
-                    color: AppColors.apexGreen,
+                    color: isDark ? AppColors.apexGreen : colors.greenOnContainerLight,
                     size: 22,
                   ),
                 ),
@@ -112,8 +122,8 @@ class CaptureDisclosureSheet extends StatelessWidget {
                     isVideo
                         ? s.captureDisclosureTitleVideo
                         : s.captureDisclosureTitleScreenshot,
-                    style: const TextStyle(
-                      color: AppColors.white,
+                    style: TextStyle(
+                      color: isDark ? AppColors.white : colors.textPrimary,
                       fontWeight: FontWeight.bold,
                       fontSize: 17,
                     ),
@@ -135,11 +145,15 @@ class CaptureDisclosureSheet extends StatelessWidget {
                 child: Text(
                   s.captureDisclosurePrivacyLink,
                   style: TextStyle(
-                    color: AppColors.cyberBlue.withValues(alpha: 0.9),
+                    color: isDark
+                        ? AppColors.cyberBlue.withValues(alpha: 0.9)
+                        : colors.blueOnContainerLight,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     decoration: TextDecoration.underline,
-                    decorationColor: AppColors.cyberBlue.withValues(alpha: 0.5),
+                    decorationColor: isDark
+                        ? AppColors.cyberBlue.withValues(alpha: 0.5)
+                        : colors.blueOnContainerLight,
                   ),
                 ),
               ),
@@ -151,9 +165,11 @@ class CaptureDisclosureSheet extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(false),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.textGray,
+                      foregroundColor: isDark ? AppColors.textGray : colors.textSecondary,
                       side: BorderSide(
-                        color: AppColors.textGray.withValues(alpha: 0.25),
+                        color: isDark
+                            ? AppColors.textGray.withValues(alpha: 0.25)
+                            : colors.divider,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -224,19 +240,23 @@ class _DisclosureBullet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(top: 7),
-          child: Icon(Icons.circle, size: 5, color: AppColors.textGray),
+        Padding(
+          padding: const EdgeInsets.only(top: 7),
+          child: Icon(Icons.circle,
+              size: 5, color: isDark ? AppColors.textGray : colors.textSecondary),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              color: AppColors.textGray,
+            style: TextStyle(
+              color: isDark ? AppColors.textGray : colors.textSecondary,
               fontSize: 13,
               height: 1.5,
             ),

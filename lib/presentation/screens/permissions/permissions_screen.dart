@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/onboarding/onboarding_flow.dart';
+import '../../../core/theme/apex_theme_colors.dart';
 import '../../widgets/apex_background.dart';
 import '../../widgets/apex_feature_card.dart';
 
@@ -19,8 +20,11 @@ class PermissionsScreen extends StatelessWidget {
       listenable: languageNotifier,
       builder: (context, _) {
         final s = AppStrings(languageNotifier.value);
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: isDark
+              ? AppColors.background
+              : Theme.of(context).scaffoldBackgroundColor,
           body: ApexBackground(
             child: SafeArea(
               child: Padding(
@@ -65,6 +69,9 @@ class PermissionsScreen extends StatelessWidget {
   }
 
   Widget _buildBackNav(BuildContext context, AppStrings s) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return GestureDetector(
       onTap: () {
         if (context.canPop()) {
@@ -73,19 +80,22 @@ class PermissionsScreen extends StatelessWidget {
           context.go('/how-it-works');
         }
       },
-      child: const Icon(
+      child: Icon(
         Icons.arrow_back_ios,
-        color: AppColors.apexGreen,
+        color: isDark ? AppColors.apexGreen : colors.greenOnContainerLight,
         size: 20,
       ),
     ).animate().fadeIn(duration: 300.ms);
   }
 
   Widget _buildHeader(BuildContext context, AppStrings s) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Text(
       s.permissionsTitle,
       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-        color: AppColors.white,
+        color: isDark ? AppColors.white : colors.textPrimary,
         fontWeight: FontWeight.bold,
         letterSpacing: 0.5,
       ),
@@ -93,10 +103,13 @@ class PermissionsScreen extends StatelessWidget {
   }
 
   Widget _buildSubtitle(BuildContext context, AppStrings s) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Text(
       s.permissionsSubtitle,
       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-        color: AppColors.textGray,
+        color: isDark ? AppColors.textGray : colors.textSecondary,
         height: 1.5,
       ),
     ).animate().fadeIn(delay: 160.ms, duration: 500.ms);
@@ -141,11 +154,16 @@ class PermissionsScreen extends StatelessWidget {
   }
 
   Widget _buildTrustMessage(BuildContext context, AppStrings s) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Text(
       s.permissionsTrustMessage,
       textAlign: TextAlign.center,
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: AppColors.apexGreen.withValues(alpha: 0.7),
+        color: isDark
+            ? AppColors.apexGreen.withValues(alpha: 0.7)
+            : colors.greenOnContainerLight,
         fontStyle: FontStyle.italic,
         letterSpacing: 0.3,
       ),
@@ -153,11 +171,14 @@ class PermissionsScreen extends StatelessWidget {
   }
 
   Widget _buildInfoNote(BuildContext context, AppStrings s) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Text(
       s.permissionsReadyInfoNote,
       textAlign: TextAlign.center,
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-        color: AppColors.textGray,
+        color: isDark ? AppColors.textGray : colors.textSecondary,
         height: 1.4,
       ),
     ).animate().fadeIn(delay: 760.ms, duration: 500.ms);

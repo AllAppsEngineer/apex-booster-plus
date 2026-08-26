@@ -7,6 +7,7 @@ import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/onboarding/onboarding_flow.dart';
 import '../../../core/onboarding/onboarding_service.dart';
+import '../../../core/theme/apex_theme_colors.dart';
 import '../../widgets/apex_background.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -71,8 +72,11 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: isDark
+          ? AppColors.background
+          : Theme.of(context).scaffoldBackgroundColor,
       body: ApexBackground(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -94,6 +98,9 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   Widget _buildTitleArea(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -104,7 +111,7 @@ class _SplashScreenState extends State<SplashScreen>
           style: Theme.of(context).textTheme.displayMedium?.copyWith(
             fontSize: 30,
             letterSpacing: 1.0,
-            color: AppColors.apexGreen,
+            color: isDark ? AppColors.apexGreen : colors.greenOnContainerLight,
             shadows: [
               Shadow(
                 color: AppColors.apexGreen.withValues(alpha: 0.6),

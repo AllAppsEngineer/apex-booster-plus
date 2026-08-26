@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:apex_booster_plus/core/constants/app_colors.dart';
 import 'package:apex_booster_plus/core/i18n/app_language.dart';
 import 'package:apex_booster_plus/core/i18n/app_strings.dart';
+import 'package:apex_booster_plus/core/theme/apex_theme_colors.dart';
 import 'package:apex_booster_plus/data/repositories/shared_preferences_session_repository.dart';
 import 'package:apex_booster_plus/domain/entities/session_record.dart';
 import 'package:apex_booster_plus/domain/entities/gfx_profile.dart';
@@ -99,6 +100,8 @@ class _LoadingState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(languageNotifier.value);
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -110,8 +113,8 @@ class _LoadingState extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             s.historyLoading,
-            style: const TextStyle(
-              color: AppColors.textGray,
+            style: TextStyle(
+              color: colors.textSecondary,
               fontSize: 13,
             ),
           ),
@@ -131,6 +134,9 @@ class _HistoricoHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(languageNotifier.value);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
       child: Column(
@@ -138,8 +144,8 @@ class _HistoricoHeader extends StatelessWidget {
         children: [
           Text(
             s.historyHeaderLabel,
-            style: const TextStyle(
-              color: AppColors.textGray,
+            style: TextStyle(
+              color: colors.textSecondary,
               fontSize: 10,
               fontWeight: FontWeight.bold,
               letterSpacing: 2.0,
@@ -153,7 +159,7 @@ class _HistoricoHeader extends StatelessWidget {
                 child: Text(
                   s.historyTitle,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: AppColors.white,
+                        color: colors.textPrimary,
                         fontWeight: FontWeight.bold,
                         height: 1.2,
                       ),
@@ -176,8 +182,10 @@ class _HistoricoHeader extends StatelessWidget {
                   ),
                   child: Text(
                     '$sessionCount',
-                    style: const TextStyle(
-                      color: AppColors.cyberBlue,
+                    style: TextStyle(
+                      color: isDark
+                          ? AppColors.cyberBlue
+                          : colors.blueOnContainerLight,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),
@@ -189,7 +197,7 @@ class _HistoricoHeader extends StatelessWidget {
           Text(
             s.historySubtitle,
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textGray,
+                  color: colors.textSecondary,
                 ),
           ).animate().fadeIn(delay: 100.ms, duration: 500.ms),
         ],
@@ -206,6 +214,9 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(languageNotifier.value);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors = Theme.of(context).extension<ApexThemeColors>() ??
+        (isDark ? ApexThemeColors.dark : ApexThemeColors.light);
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 40),
@@ -215,7 +226,10 @@ class _EmptyState extends StatelessWidget {
             Icon(
               Icons.history_outlined,
               size: 48,
-              color: AppColors.textGray.withValues(alpha: 0.5),
+              // Dark preserva alpha 0.5 (regressão zero); Light sobe para
+              // 0.65 — mínimo de 3:1 exigido para ícones (mesma técnica de
+              // preparar_tab.dart/_EmptyLibraryState).
+              color: colors.textSecondary.withValues(alpha: isDark ? 0.5 : 0.65),
             )
                 .animate(onPlay: (c) => c.repeat(reverse: true))
                 .fade(
@@ -229,7 +243,12 @@ class _EmptyState extends StatelessWidget {
               s.historyEmptyTitle,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: AppColors.white,
+                    // Empty-state deve ficar discreto e não competir com o
+                    // texto de cartões reais quando a lista for populada
+                    // (session card usa colors.textPrimary). Dark preserva
+                    // AppColors.white byte a byte via colors.textPrimary
+                    // (regressão zero); só o Light usa o tom secundário.
+                    color: isDark ? colors.textPrimary : colors.textSecondary,
                     fontWeight: FontWeight.bold,
                   ),
             ),
@@ -238,7 +257,7 @@ class _EmptyState extends StatelessWidget {
               s.historyEmptyDesc,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textGray,
+                    color: colors.textSecondary,
                     fontSize: 13,
                   ),
             ),
@@ -286,7 +305,10 @@ class _SessionCard extends StatelessWidget {
     required this.delay,
   });
 
-  ({String label, Color color, IconData icon}) _statusInfo(AppStrings s) {
+  ({String label, Color color, IconData icon}) _statusInfo(
+    AppStrings s,
+    ApexThemeColors colors,
+  ) {
     return switch (session.launchStatus) {
       'success' => (
           label: s.historyStatusSuccess,
@@ -305,7 +327,7 @@ class _SessionCard extends StatelessWidget {
         ),
       _ => (
           label: session.launchStatus,
-          color: AppColors.textGray,
+          color: colors.textSecondary,
           icon: Icons.circle_outlined,
         ),
     };
@@ -342,7 +364,9 @@ class _SessionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(languageNotifier.value);
-    final status = _statusInfo(s);
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
+    final status = _statusInfo(s, colors);
     final focusLabel = _focusModeLabel(s);
     final hasRam =
         session.memoryAvailableMb != null && session.memoryTotalMb != null;
@@ -360,7 +384,10 @@ class _SessionCard extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             status.color.withValues(alpha: 0.08),
-            AppColors.white.withValues(alpha: 0.03),
+            // Tint via textPrimary (não white fixo) para clarear no Dark e
+            // escurecer sutilmente no Light — mesma técnica de
+            // preparar_tab.dart/_EmptyLibraryState.
+            colors.textPrimary.withValues(alpha: 0.03),
           ],
         ),
         borderRadius: cardRadius,
@@ -380,13 +407,13 @@ class _SessionCard extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.white.withValues(alpha: 0.06),
+                  color: colors.textPrimary.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
                   '#${(index + 1).toString().padLeft(2, '0')}',
-                  style: const TextStyle(
-                    color: AppColors.textGray,
+                  style: TextStyle(
+                    color: colors.textSecondary,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     letterSpacing: 1.2,
@@ -395,8 +422,8 @@ class _SessionCard extends StatelessWidget {
               ),
               Text(
                 _formatDate(session.launchedAt),
-                style: const TextStyle(
-                  color: AppColors.textGray,
+                style: TextStyle(
+                  color: colors.textSecondary,
                   fontSize: 11,
                 ),
               ),
@@ -408,7 +435,7 @@ class _SessionCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: AppColors.white,
+                  color: colors.textPrimary,
                   fontWeight: FontWeight.bold,
                 ),
           ),
@@ -421,7 +448,7 @@ class _SessionCard extends StatelessWidget {
           if (hasExtras) ...[
             const SizedBox(height: 12),
             Divider(
-              color: AppColors.white.withValues(alpha: 0.08),
+              color: colors.divider,
               height: 1,
             ),
             const SizedBox(height: 10),
@@ -485,8 +512,26 @@ class _StatusBadge extends StatelessWidget {
     required this.icon,
   });
 
+  /// Resolves [color] for foreground icon use directly on this chip's own
+  /// alpha-0.12 tint of that same color. apexGreen/energyOrange/cyberBlue/
+  /// apexNeonRed each map to their derived on-container tone; any other
+  /// caller color (Colors.redAccent, colors.textSecondary) is assumed
+  /// already Light-safe and passes through unchanged.
+  Color _resolvedIconColor(ApexThemeColors colors, bool isDark) {
+    if (isDark) return color;
+    if (color == AppColors.apexGreen) return colors.greenOnContainerLight;
+    if (color == AppColors.energyOrange) return colors.orangeOnContainerLight;
+    if (color == AppColors.cyberBlue) return colors.blueOnContainerLight;
+    if (color == AppColors.apexNeonRed) return colors.neonRedOnContainerLight;
+    return color;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
+    final resolvedIconColor = _resolvedIconColor(colors, isDark);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -500,12 +545,18 @@ class _StatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color),
+          Icon(icon, size: 14, color: resolvedIconColor),
           const SizedBox(width: 5),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white,
+            // Chip background is only a 12%-alpha tint of `color` — close to
+            // the ambient surface, not a solid color fill. Dark keeps the
+            // original solid-white label (matches ApexBadge's Dark
+            // treatment); Light uses textPrimary instead of white, same
+            // rationale as ApexBadge (lib/presentation/widgets/apex_badge.dart)
+            // — a near-white label washes out on the chip's pale Light tint.
+            style: TextStyle(
+              color: isDark ? Colors.white : colors.textPrimary,
               fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
@@ -529,32 +580,60 @@ class _MetricChip extends StatelessWidget {
     this.accentColor,
   });
 
+  /// Resolves [accentColor] for foreground icon use directly on this chip's
+  /// own alpha-0.12 tint of that same color. apexGreen/energyOrange/
+  /// cyberBlue/apexNeonRed each map to their derived on-container tone; any
+  /// other caller color (e.g. GfxProfile.accentColor's textGray) is assumed
+  /// already Light-safe and passes through unchanged.
+  Color? _resolvedIconColor(ApexThemeColors colors, bool isDark) {
+    final color = accentColor;
+    if (color == null || isDark) return color;
+    if (color == AppColors.apexGreen) return colors.greenOnContainerLight;
+    if (color == AppColors.energyOrange) return colors.orangeOnContainerLight;
+    if (color == AppColors.cyberBlue) return colors.blueOnContainerLight;
+    if (color == AppColors.apexNeonRed) return colors.neonRedOnContainerLight;
+    return color;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     final color = accentColor;
+    final resolvedIconColor = _resolvedIconColor(colors, isDark);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: color != null
             ? color.withValues(alpha: 0.12)
-            : AppColors.white.withValues(alpha: 0.05),
+            // Tint via textPrimary (não white fixo) para escurecer no Light
+            // em vez de clarear um fundo já claro — mesma técnica usada no
+            // gradiente/badge do _SessionCard acima.
+            : colors.textPrimary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: color != null
               ? color.withValues(alpha: 0.30)
-              : AppColors.white.withValues(alpha: 0.12),
+              : colors.textPrimary.withValues(alpha: 0.12),
           width: 1,
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 13, color: color ?? AppColors.textGray),
+          Icon(icon, size: 13, color: resolvedIconColor ?? colors.textSecondary),
           const SizedBox(width: 4),
           Text(
             label,
+            // Chip background is only a 12%-alpha tint of `color` when set —
+            // same rationale as _StatusBadge above: Dark keeps solid white,
+            // Light uses textPrimary instead (near-white washes out on the
+            // pale Light tint).
             style: TextStyle(
-              color: color != null ? Colors.white : AppColors.textGray,
+              color: color != null
+                  ? (isDark ? Colors.white : colors.textPrimary)
+                  : colors.textSecondary,
               fontSize: 12,
             ),
           ),

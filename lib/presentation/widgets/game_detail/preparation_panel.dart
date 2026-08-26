@@ -8,6 +8,7 @@ import 'package:apex_booster_plus/core/constants/app_colors.dart';
 import 'package:apex_booster_plus/core/i18n/app_language.dart';
 import 'package:apex_booster_plus/core/i18n/app_strings.dart';
 import 'package:apex_booster_plus/core/routing/app_route_observer.dart';
+import 'package:apex_booster_plus/core/theme/apex_theme_colors.dart';
 
 // ─── Preparation panel section (UX-P1.1 / PREP-PANEL-VISUAL-U1) ─────────────
 //
@@ -387,6 +388,9 @@ class _PreparationPanelState extends State<PreparationPanel>
   Widget build(BuildContext context) {
     final s = AppStrings(languageNotifier.value);
     final reducedMotion = lowDistractionNotifier.value;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     // PREP-PANEL-ACTIVATION-U3 — while `idle`, `_scannerPeriod` must never
     // be set, so `_applyScannerRunningState()` (called from viewport/
     // lifecycle/route callbacks too) keeps hitting its existing
@@ -400,10 +404,13 @@ class _PreparationPanelState extends State<PreparationPanel>
       children: [
         // Requirement: the section title stays visible in `idle` — it is no
         // longer part of the chip/badge entrance's shared fadeIn below.
+        // PREPARAÇÃO APEX section title (CLAUDE.md §9.2) — muted/secondary
+        // label token, distinct from the value/status tokens the sibling
+        // MÉTRICAS REAIS section uses in game_detail_screen.dart.
         Text(
           s.detailModulesTitle,
-          style: const TextStyle(
-            color: AppColors.textGray,
+          style: TextStyle(
+            color: isDark ? AppColors.textGray : colors.textSecondary,
             fontWeight: FontWeight.bold,
             fontSize: 10,
             letterSpacing: 1.4,
@@ -560,6 +567,9 @@ class _PrepareButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final disableAnimations = MediaQuery.of(context).disableAnimations;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
 
     // The key lives on this `Material` (the widget passed into `.animate()`
     // below), not on `_PrepareButton` itself: a key placed on the
@@ -575,7 +585,9 @@ class _PrepareButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: Ink(
           decoration: BoxDecoration(
-            color: const Color(0xFF0D0608),
+            // Card surface itself: Dark keeps the near-black urgency bg
+            // byte-identical; Light uses the soft danger-tonal container.
+            color: isDark ? const Color(0xFF0D0608) : colors.dangerContainer,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: AppColors.apexNeonRed.withValues(alpha: 0.55),
@@ -598,9 +610,11 @@ class _PrepareButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
+                Icon(
                   Icons.bolt_rounded,
-                  color: AppColors.apexNeonRed,
+                  color: isDark
+                      ? AppColors.apexNeonRed
+                      : colors.neonRedOnContainerLight,
                   size: 20,
                 ),
                 const SizedBox(width: 10),
@@ -610,8 +624,10 @@ class _PrepareButton extends StatelessWidget {
                     softWrap: true,
                     maxLines: 2,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.apexNeonRed,
+                    style: TextStyle(
+                      color: isDark
+                          ? AppColors.apexNeonRed
+                          : colors.neonRedOnContainerLight,
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
                       letterSpacing: 1.2,
@@ -648,6 +664,11 @@ class _PrepareButton extends StatelessWidget {
 /// with a diffuse trail that sweeps horizontally. Confined to whatever
 /// [Size] it is given by the enclosing ClipRRect — never draws or reports
 /// geometry outside it.
+///
+/// Classified Class B for this task's Light migration: this is atmospheric
+/// motion art (CLAUDE.md §9's "partículas neon leves" placebo aesthetic),
+/// not text/icon content, so no WCAG contrast bar applies — left unchanged
+/// in both themes.
 ///
 /// PREP-PANEL-ACTIVATION-U3-FIX1 — the beam now makes a full round trip
 /// per controller period: sweep right, short pause at the right edge,
@@ -810,6 +831,9 @@ class _ModuleChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     final entranceDelay = Duration(milliseconds: entranceDelayMs);
     const entranceDur = Duration(milliseconds: _kChipEntranceDurMs);
     // PREP-PANEL-ACTIVATION-U3-FIX1 — the checking window (scrim + shimmer +
@@ -822,7 +846,31 @@ class _ModuleChip extends StatelessWidget {
     // Baixa Distração — reduce (not remove) the entrance scale amplitude.
     final scaleBegin = reducedMotion ? 0.94 : 0.88;
 
-    Widget iconWidget = Icon(icon, color: color, size: 13);
+    // Foreground icon color directly on this chip's own pale Light tint.
+    // apexGreen/energyOrange/cyberBlue/neonCyan each map to their derived
+    // on-container tone. neonViolet (Otimização) stays unmigrated
+    // (TASK-6B-NEON-CONTRAST-CLOSURE audit): as used here — icon-only,
+    // paired with a visible label, same role as the FPS/RAM/GPU icons
+    // above — it already clears the 3:1 icon/control bar unmodified
+    // (3.91:1 vs white), so no derived token was needed for it. neonCyan
+    // failed that same bar unmodified (1.54:1 vs white — see Task 6 report
+    // residual findings) and now maps to neonCyanOnContainerLight (5.07:1).
+    final Color resolvedIconColor;
+    if (isDark) {
+      resolvedIconColor = color;
+    } else if (color == AppColors.apexGreen) {
+      resolvedIconColor = colors.greenOnContainerLight;
+    } else if (color == AppColors.energyOrange) {
+      resolvedIconColor = colors.orangeOnContainerLight;
+    } else if (color == AppColors.cyberBlue) {
+      resolvedIconColor = colors.blueOnContainerLight;
+    } else if (color == AppColors.neonCyan) {
+      resolvedIconColor = colors.neonCyanOnContainerLight;
+    } else {
+      resolvedIconColor = color;
+    }
+
+    Widget iconWidget = Icon(icon, color: resolvedIconColor, size: 13);
     if (!reducedMotion) {
       // Soft icon pulse confined to the checking window (single bounded
       // up/down cycle; never loops indefinitely).
@@ -879,8 +927,12 @@ class _ModuleChip extends StatelessWidget {
               label,
               softWrap: true,
               maxLines: 2,
-              style: const TextStyle(
-                color: AppColors.white,
+              // Neutral label text (not the accent hue itself) painted
+              // directly on the chip's own pale tint in Light — needs to
+              // flip to a dark-on-light token, matching the _Badge/
+              // _ConfirmBadge neutral-label precedent elsewhere in this task.
+              style: TextStyle(
+                color: isDark ? AppColors.white : colors.textPrimary,
                 fontWeight: FontWeight.bold,
                 fontSize: 11,
                 letterSpacing: 0.6,
@@ -946,6 +998,9 @@ class _ModuleChip extends StatelessWidget {
         // Visual-only "checking" state: a dark scrim that dims the chip
         // (same label, same text, never altered) and dissolves right as the
         // confirmation pop/glow fires. Normal motion only.
+        // Classified Class B (theme-independent): a dimming scrim, same
+        // convention as a modal barrierColor — stays dark in both themes by
+        // design, not a Dark-only leftover.
         if (!reducedMotion)
           Positioned.fill(
             child: IgnorePointer(
@@ -983,10 +1038,31 @@ class _ConfirmBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     final delay = Duration(milliseconds: delayMs);
     // Baixa Distração — reduce (not remove) the slide/scale amplitude.
     final slideBegin = reducedMotion ? 0.05 : 0.10;
     final scaleBegin = reducedMotion ? 0.92 : 0.82;
+
+    // TASK-6B-NEON-CONTRAST-CLOSURE: closes the Task 6 report's residual
+    // finding for this badge. Always called with neonLime/neonMagenta (see
+    // _buildActiveContent) — icon+text (the only legible foreground
+    // content, carrying label text like "Boost aplicado"/"Performance
+    // melhorada") now map to their derived on-container tone in Light;
+    // background/border below intentionally keep the original brand hue
+    // (accent/branding fill, not foreground — never swapped).
+    final Color resolvedForeground;
+    if (isDark) {
+      resolvedForeground = color;
+    } else if (color == AppColors.neonLime) {
+      resolvedForeground = colors.neonLimeOnContainerLight;
+    } else if (color == AppColors.neonMagenta) {
+      resolvedForeground = colors.neonMagentaOnContainerLight;
+    } else {
+      resolvedForeground = color;
+    }
 
     final badgeBody = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -1004,7 +1080,7 @@ class _ConfirmBadge extends StatelessWidget {
         children: [
           Icon(
             Icons.check_circle_rounded,
-            color: color,
+            color: resolvedForeground,
             size: 13,
           ),
           const SizedBox(width: 5),
@@ -1014,7 +1090,7 @@ class _ConfirmBadge extends StatelessWidget {
               softWrap: true,
               maxLines: 2,
               style: TextStyle(
-                color: color,
+                color: resolvedForeground,
                 fontWeight: FontWeight.bold,
                 fontSize: 11,
                 letterSpacing: 0.5,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/theme/apex_theme_colors.dart';
 
 class ApexBadge extends StatelessWidget {
   final String label;
@@ -13,6 +14,9 @@ class ApexBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Container(
       height: 28,
       constraints: const BoxConstraints(minWidth: 48),
@@ -44,8 +48,13 @@ class ApexBadge extends StatelessWidget {
       child: Text(
         label,
         maxLines: 1,
-        style: const TextStyle(
-          color: Colors.white,
+        style: TextStyle(
+          // Label sits on the badge's own low-alpha gradient tint of [color]
+          // (the caller's accent, unrestricted). Dark keeps the original
+          // white label (readable on a translucent-dark card); Light uses
+          // textPrimary since a near-white label would wash out against the
+          // badge's pale tint over the ambient Light background.
+          color: isDark ? Colors.white : colors.textPrimary,
           fontWeight: FontWeight.bold,
           fontSize: 10,
           letterSpacing: 1.4,

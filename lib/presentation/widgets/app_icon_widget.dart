@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:apex_booster_plus/core/constants/app_colors.dart';
+import 'package:apex_booster_plus/core/theme/apex_theme_colors.dart';
 import 'package:apex_booster_plus/data/datasources/installed_apps_datasource.dart';
 
 class AppIconWidget extends StatefulWidget {
@@ -90,6 +91,9 @@ class _AppIconPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final colors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     return Container(
       width: size,
       height: size,
@@ -113,7 +117,9 @@ class _AppIconPlaceholder extends StatelessWidget {
             )
           : Icon(
               Icons.videogame_asset_rounded,
-              color: AppColors.cyberBlue.withValues(alpha: 0.7),
+              color: isDark
+                  ? AppColors.cyberBlue.withValues(alpha: 0.7)
+                  : colors.blueOnContainerLight,
               size: size * 0.5,
             ),
     );

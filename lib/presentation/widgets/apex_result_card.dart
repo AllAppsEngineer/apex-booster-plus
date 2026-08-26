@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/accessibility/low_distraction_service.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/i18n/app_language.dart';
+import '../../core/theme/apex_theme_colors.dart';
 import '../../core/i18n/app_strings.dart';
 import '../../domain/entities/gfx_profile.dart';
 import '../../domain/entities/session_record.dart';
@@ -34,35 +35,35 @@ class ApexResultCard extends StatelessWidget {
   ({String label, Color color, IconData icon}) _statusInfo(AppStrings s) {
     return switch (session.launchStatus) {
       'success' => (
-          label: s.historyStatusSuccess,
-          color: AppColors.apexGreen,
-          icon: Icons.check_circle_outline,
-        ),
+        label: s.historyStatusSuccess,
+        color: AppColors.apexGreen,
+        icon: Icons.check_circle_outline,
+      ),
       'attempted' => (
-          label: s.historyStatusAttempted,
-          color: AppColors.energyOrange,
-          icon: Icons.warning_amber,
-        ),
+        label: s.historyStatusAttempted,
+        color: AppColors.energyOrange,
+        icon: Icons.warning_amber,
+      ),
       'failed' => (
-          label: s.historyStatusFailed,
-          color: Colors.redAccent,
-          icon: Icons.cancel_outlined,
-        ),
+        label: s.historyStatusFailed,
+        color: Colors.redAccent,
+        icon: Icons.cancel_outlined,
+      ),
       _ => (
-          label: session.launchStatus,
-          color: AppColors.textGray,
-          icon: Icons.circle_outlined,
-        ),
+        label: session.launchStatus,
+        color: AppColors.textGray,
+        icon: Icons.circle_outlined,
+      ),
     };
   }
 
   String? _focusLabel(AppStrings s) {
     if (!session.focusModeAttempted) return null;
     return switch (session.focusModeResult) {
-      'enabled'      => s.historyFocusEnabled,
+      'enabled' => s.historyFocusEnabled,
       'noPermission' => s.historyFocusNoPermission,
-      'error'        => s.historyFocusError,
-      _              => null,
+      'error' => s.historyFocusError,
+      _ => null,
     };
   }
 
@@ -75,6 +76,8 @@ class ApexResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(languageNotifier.value);
+    final apexColors =
+        Theme.of(context).extension<ApexThemeColors>() ?? ApexThemeColors.dark;
     final lowDistraction = lowDistractionNotifier.value;
     final status = _statusInfo(s);
     final focusLabel = _focusLabel(s);
@@ -87,7 +90,7 @@ class ApexResultCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF111318),
+        color: apexColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: status.color.withValues(alpha: 0.25),
@@ -127,8 +130,8 @@ class ApexResultCard extends StatelessWidget {
                       session.gameName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppColors.white,
+                      style: TextStyle(
+                        color: apexColors.textPrimary,
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                       ),
@@ -147,13 +150,13 @@ class ApexResultCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '${s.resultCardTimestampPrefix} ${_formatDate(session.launchedAt)}',
-            style: const TextStyle(color: AppColors.textGray, fontSize: 12),
+            style: TextStyle(color: apexColors.textSecondary, fontSize: 12),
           ),
           const SizedBox(height: 20),
           Text(
             s.resultCardSectionPreparation,
-            style: const TextStyle(
-              color: AppColors.textGray,
+            style: TextStyle(
+              color: apexColors.textSecondary,
               fontSize: 11,
               fontWeight: FontWeight.bold,
               letterSpacing: 1.4,
@@ -182,8 +185,8 @@ class ApexResultCard extends StatelessWidget {
           const SizedBox(height: 20),
           Text(
             s.detailMetricsTitle,
-            style: const TextStyle(
-              color: AppColors.textGray,
+            style: TextStyle(
+              color: apexColors.textSecondary,
               fontSize: 11,
               fontWeight: FontWeight.bold,
               letterSpacing: 1.4,
@@ -193,7 +196,7 @@ class ApexResultCard extends StatelessWidget {
           if (!hasMetrics)
             Text(
               s.resultCardMetricsUnavailable,
-              style: const TextStyle(color: AppColors.textGray, fontSize: 13),
+              style: TextStyle(color: apexColors.textSecondary, fontSize: 13),
             )
           else
             Wrap(
@@ -204,8 +207,9 @@ class ApexResultCard extends StatelessWidget {
                   StatusChip(
                     label: session.memoryState != null
                         ? s.historyRamChip(
-                            (session.memoryAvailableMb! / 1024)
-                                .toStringAsFixed(1),
+                            (session.memoryAvailableMb! / 1024).toStringAsFixed(
+                              1,
+                            ),
                             session.memoryState!,
                           )
                         : '${(session.memoryAvailableMb! / 1024).toStringAsFixed(1)} GB / ${(session.memoryTotalMb! / 1024).toStringAsFixed(1)} GB',
@@ -240,10 +244,7 @@ class ApexResultCard extends StatelessWidget {
                   child: Text(s.resultCardCtaShare),
                 ),
               if (onClose != null)
-                TextButton(
-                  onPressed: onClose,
-                  child: Text(s.actionClose),
-                ),
+                TextButton(onPressed: onClose, child: Text(s.actionClose)),
             ],
           ),
         ],

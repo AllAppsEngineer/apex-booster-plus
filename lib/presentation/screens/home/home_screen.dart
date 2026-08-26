@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/i18n/app_language.dart';
 import '../../../core/i18n/app_strings.dart';
+import '../../../core/theme/apex_theme_colors.dart';
 import 'tabs/inicio_tab.dart';
 import 'tabs/biblioteca_tab.dart';
 import 'tabs/preparar_tab.dart';
@@ -99,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (!didPop) _onPopInvoked();
       },
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: IndexedStack(
           index: _selectedIndex,
           children: List.generate(6, (i) {
@@ -117,16 +118,33 @@ class _HomeScreenState extends State<HomeScreen> {
       listenable: languageNotifier,
       builder: (_, __) {
         final s = AppStrings(languageNotifier.value);
+        final theme = Theme.of(context);
+        final isDark = theme.brightness == Brightness.dark;
+        final apexColors =
+            theme.extension<ApexThemeColors>() ?? ApexThemeColors.dark;
+
+        // Dark preserva o gradiente/sombra originais (regressão zero).
+        // Light usa navigationSurface para integrar com o fundo claro em
+        // vez de virar uma barra preta flutuante.
+        final gradient = isDark
+            ? const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFF1C1C1C), Color(0xFF0A0A0A)],
+              )
+            : LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  apexColors.surfaceElevated,
+                  apexColors.navigationSurface,
+                ],
+              );
+        final ambientShadowAlpha = isDark ? 0.55 : 0.12;
+
         return Container(
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Color(0xFF1C1C1C),
-                Color(0xFF0A0A0A),
-              ],
-            ),
+            gradient: gradient,
             border: Border(
               top: BorderSide(
                 color: AppColors.apexGreen.withValues(alpha: 0.28),
@@ -141,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 spreadRadius: 0,
               ),
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.55),
+                color: Colors.black.withValues(alpha: ambientShadowAlpha),
                 blurRadius: 10,
                 offset: const Offset(0, -2),
               ),
@@ -151,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
             type: BottomNavigationBarType.fixed,
             backgroundColor: Colors.transparent,
             selectedItemColor: AppColors.apexGreen,
-            unselectedItemColor: AppColors.textGray,
+            unselectedItemColor: apexColors.textSecondary,
             currentIndex: _selectedIndex,
             onTap: (i) {
               _tabVisited[i] = true;
