@@ -95,10 +95,51 @@ void main() {
     expect(find.text('Apex Booster+'), findsOneWidget);
   });
 
-  testWidgets('card Sobre exibe Versao 1.0.0', (tester) async {
+  testWidgets(
+      'card Sobre exibe o versionName real recebido do canal nativo em PT-BR',
+      (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_appsChannel, (call) async {
+      _appsChannelCalls.add(call);
+      if (call.method == 'getAppVersion') return '1.0.1';
+      return null;
+    });
     await tester.pumpWidget(_wrapConfig());
     await tester.pumpAndSettle();
-    expect(find.text('Versão 1.0.0'), findsOneWidget);
+    expect(find.text('Versão 1.0.1'), findsOneWidget);
+  });
+
+  testWidgets(
+      'outro versionName (9.8.7) tambem eh exibido — prova que nao ha '
+      '1.0.0 hardcoded', (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_appsChannel, (call) async {
+      _appsChannelCalls.add(call);
+      if (call.method == 'getAppVersion') return '9.8.7';
+      return null;
+    });
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+    expect(find.text('Versão 9.8.7'), findsOneWidget);
+    expect(find.text('Versão 1.0.0'), findsNothing);
+  });
+
+  testWidgets(
+      'falha do canal nativo ao ler getAppVersion nao causa crash e nao '
+      'exibe versao falsa', (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(_appsChannel, (call) async {
+      _appsChannelCalls.add(call);
+      if (call.method == 'getAppVersion') {
+        throw PlatformException(code: 'VERSION_ERROR');
+      }
+      return null;
+    });
+    await tester.pumpWidget(_wrapConfig());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Versão 1.0.0'), findsNothing);
+    expect(find.textContaining('Versão'), findsNothing);
   });
 
   testWidgets('card Sobre exibe tagline Prepare Analise Jogue',
@@ -158,6 +199,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(_wrapConfig());
     await tester.pumpAndSettle();
+    _appsChannelCalls.clear();
 
     final privacyLabel = find.text('Política de Privacidade');
     await tester.ensureVisible(privacyLabel);
@@ -180,6 +222,7 @@ void main() {
     languageNotifier.value = AppLanguage.en;
     await tester.pumpWidget(_wrapConfig());
     await tester.pumpAndSettle();
+    _appsChannelCalls.clear();
 
     final privacyLabel = find.text('Privacy Policy');
     await tester.ensureVisible(privacyLabel);
@@ -202,6 +245,7 @@ void main() {
     languageNotifier.value = AppLanguage.es;
     await tester.pumpWidget(_wrapConfig());
     await tester.pumpAndSettle();
+    _appsChannelCalls.clear();
 
     final privacyLabel = find.text('Política de Privacidad');
     await tester.ensureVisible(privacyLabel);
@@ -250,6 +294,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(_wrapConfig());
     await tester.pumpAndSettle();
+    _appsChannelCalls.clear();
 
     final rateLabel = find.text('Avalie o Apex Booster+');
     await tester.ensureVisible(rateLabel);
@@ -296,6 +341,7 @@ void main() {
       (tester) async {
     await tester.pumpWidget(_wrapConfig());
     await tester.pumpAndSettle();
+    _appsChannelCalls.clear();
 
     final privacyLabel = find.text('Política de Privacidade');
     await tester.ensureVisible(privacyLabel);

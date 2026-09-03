@@ -10,6 +10,7 @@ import 'package:apex_booster_plus/core/theme/apex_theme_colors.dart';
 import 'package:apex_booster_plus/core/theme/app_theme_mode.dart';
 import 'package:apex_booster_plus/core/theme/theme_mode_service.dart';
 import 'package:apex_booster_plus/data/repositories/shared_preferences_session_repository.dart';
+import 'package:apex_booster_plus/data/services/app_info_service.dart';
 import 'package:apex_booster_plus/data/services/external_url_service.dart';
 import 'package:apex_booster_plus/data/services/focus_mode_service_impl.dart';
 import 'package:apex_booster_plus/domain/services/focus_mode_service.dart';
@@ -1362,15 +1363,40 @@ class _ReplayOnboardingCard extends StatelessWidget {
 
 // ─── Sobre o app ─────────────────────────────────────────────────────────────
 
-class _AboutCard extends StatelessWidget {
+class _AboutCard extends StatefulWidget {
   const _AboutCard();
 
+  @override
+  State<_AboutCard> createState() => _AboutCardState();
+}
+
+class _AboutCardState extends State<_AboutCard> {
   // Google Play listing URL. Not localized — reused as-is across languages,
   // so it lives here rather than in AppStrings. Android resolves this
   // ACTION_VIEW https intent to the Play Store app when installed, or falls
   // back to a browser/other compatible handler otherwise.
   static const _playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.allappsengineer.apexboosterplus';
+
+  final AppInfoService _appInfoService = AppInfoService();
+  String? _versionName;
+
+  @override
+  void initState() {
+    super.initState();
+    // Defer to after first frame — invokeMethod runs on the Android
+    // background TaskQueue for this channel but still shouldn't compete
+    // with the first frame render (same reasoning as _FocusModeCard above).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadVersion();
+    });
+  }
+
+  Future<void> _loadVersion() async {
+    final version = await _appInfoService.getAppVersion();
+    if (!mounted) return;
+    setState(() => _versionName = version);
+  }
 
   Future<void> _openRateApp(BuildContext context, AppStrings s) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -1461,27 +1487,31 @@ class _AboutCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               ApexBadge(label: s.aboutBadge, color: AppColors.apexGreen),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.apexGreen.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: AppColors.apexGreen.withValues(alpha: 0.28),
-                    width: 1,
+              // The real versionName is read asynchronously from the native
+              // package info — until it resolves (or if it fails), no chip
+              // is shown rather than risk displaying a stale/fake version.
+              if (_versionName != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AppColors.apexGreen.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: AppColors.apexGreen.withValues(alpha: 0.28),
+                      width: 1,
+                    ),
+                  ),
+                  child: Text(
+                    s.appVersionLabel(_versionName!),
+                    style: TextStyle(
+                      color: greenFgColor,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
+                    ),
                   ),
                 ),
-                child: Text(
-                  s.appVersion,
-                  style: TextStyle(
-                    color: greenFgColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
             ],
           ),
           const SizedBox(height: 14),

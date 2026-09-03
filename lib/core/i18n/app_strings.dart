@@ -50,10 +50,12 @@ class AppStrings {
     AppLanguage.es   => 'No altera juegos de terceros automáticamente.',
   };
 
-  String get appVersion => switch (lang) {
-    AppLanguage.ptBr => 'Versão 1.0.0',
-    AppLanguage.en   => 'Version 1.0.0',
-    AppLanguage.es   => 'Versión 1.0.0',
+  /// Formats the real installed [version] (versionName) for display —
+  /// [version] is supplied by the caller, never stored here.
+  String appVersionLabel(String version) => switch (lang) {
+    AppLanguage.ptBr => 'Versão $version',
+    AppLanguage.en   => 'Version $version',
+    AppLanguage.es   => 'Versión $version',
   };
 
   // ─── Shared actions ──────────────────────────────────────────────────────────

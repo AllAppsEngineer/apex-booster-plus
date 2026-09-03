@@ -23,7 +23,6 @@ void main() {
     expectNonEmpty((s) => s.appTagline, 'appTagline');
     expectNonEmpty((s) => s.appModel, 'appModel');
     expectNonEmpty((s) => s.appDisclaimer, 'appDisclaimer');
-    expectNonEmpty((s) => s.appVersion, 'appVersion');
     expectNonEmpty((s) => s.settingsTitle, 'settingsTitle');
     expectNonEmpty((s) => s.settingsSubtitle, 'settingsSubtitle');
     expectNonEmpty((s) => s.navHome, 'navHome');
@@ -52,6 +51,29 @@ void main() {
     expectNonEmpty((s) => s.detailOpenGame, 'detailOpenGame');
     expectNonEmpty((s) => s.aboutPrivacyLabel, 'aboutPrivacyLabel');
     expectNonEmpty((s) => s.aboutPrivacyAction, 'aboutPrivacyAction');
+  });
+
+  // ─── appVersionLabel (versionName recebido dinamicamente) ────────────────────
+
+  group('AppStrings — appVersionLabel', () {
+    test('formata versionName dinamico em PT-BR', () {
+      expect(ptBr.appVersionLabel('1.0.1'), 'Versão 1.0.1');
+    });
+
+    test('formata versionName dinamico em EN', () {
+      expect(en.appVersionLabel('1.0.1'), 'Version 1.0.1');
+    });
+
+    test('formata versionName dinamico em ES', () {
+      expect(es.appVersionLabel('1.0.1'), 'Versión 1.0.1');
+    });
+
+    test('outro versionName (9.8.7) tambem eh exibido — prova que nao ha '
+        '1.0.0 hardcoded', () {
+      expect(ptBr.appVersionLabel('9.8.7'), 'Versão 9.8.7');
+      expect(en.appVersionLabel('9.8.7'), 'Version 9.8.7');
+      expect(es.appVersionLabel('9.8.7'), 'Versión 9.8.7');
+    });
   });
 
   // ─── Strings differ between languages ────────────────────────────────────────
