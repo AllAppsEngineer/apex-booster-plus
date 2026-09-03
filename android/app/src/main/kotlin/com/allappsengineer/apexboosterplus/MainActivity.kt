@@ -305,6 +305,16 @@ class MainActivity : FlutterFragmentActivity() {
                     }
                 }
 
+                "getAppVersion" -> {
+                    try {
+                        @Suppress("DEPRECATION")
+                        val versionName = packageManager.getPackageInfo(packageName, 0).versionName
+                        result.success(versionName)
+                    } catch (e: Exception) {
+                        result.error("VERSION_ERROR", e.message, null)
+                    }
+                }
+
                 "openUrl" -> {
                     val url = call.argument<String>("url")
                     val uri = url?.let { Uri.parse(it) }
